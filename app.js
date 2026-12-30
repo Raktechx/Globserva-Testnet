@@ -85,6 +85,6 @@ $("requestQuotes").onclick = async () => {
   });
 };
 
-$("premium").onclick = () => payPi(10, "Globserva Premium 1 month", { feature: "premium" });
+$("premium").onclick = () => payPi(2, "Globserva Premium 1 month", { feature: "premium" });
 
 initPi();
