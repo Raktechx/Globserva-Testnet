@@ -1,90 +1,19 @@
-// Globserva frontend — Pi SDK sandbox build.
-// sandbox:true = Pi Testnet. Set sandbox:false only for the Mainnet app.
-const SANDBOX = true;
-let accessToken = null;
-let currentOrderId = null;
-
-const $ = (id) => document.getElementById(id);
-const setStatus = (t) => { $("status").textContent = t; };
-
-async function api(path, body) {
-  const res = await fetch(path, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-    },
-    body: JSON.stringify(body || {}),
-  });
-  return res.json();
-}
-
-function onIncompletePaymentFound(payment) {
-  // Send to backend so it can complete the interrupted payment.
-  return api("/api/payments/complete", {
-    paymentId: payment.identifier,
-    txid: payment.transaction && payment.transaction.txid,
-  });
-}
-
-async function initPi() {
-  if (!window.Pi) { setStatus("Open in Pi Browser for Pi login (demo mode here)"); return; }
-  await window.Pi.init({ version: "2.0", sandbox: SANDBOX });
-  setStatus(SANDBOX ? "Pi Testnet sandbox ready" : "Pi Mainnet ready");
-}
-
-$("login").onclick = async () => {
-  if (!window.Pi) { setStatus("Pi SDK not available — open in Pi Browser"); return; }
-  try {
-    const auth = await window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
-    accessToken = auth.accessToken;
-    const verified = await api("/api/verify", {});
-    setStatus(`Hello, ${auth.user.username} (verified: ${verified.ok ? "yes" : "pending"})`);
-  } catch (e) { setStatus("Login failed: " + e.message); }
-};
-
-function payPi(amount, memo, metadata) {
-  if (!window.Pi) { setStatus("Pi SDK not available — open in Pi Browser"); return; }
-  window.Pi.createPayment(
-    { amount, memo, metadata },
-    {
-      onReadyForServerApproval: (paymentId) => api("/api/payments/approve", { paymentId }),
-      onReadyForServerCompletion: async (paymentId, txid) => {
-        const r = await api("/api/payments/complete", { paymentId, txid });
-        setStatus(r.ok ? "Payment complete. Pi held for your order." : "Completion pending");
-      },
-      onCancel: () => setStatus("Payment cancelled"),
-      onError: (err) => setStatus("Payment error: " + err.message),
-    }
-  );
-}
-
-$("requestQuotes").onclick = async () => {
-  const body = {
-    country: $("country").value,
-    category: $("category").value,
-    consumer: $("consumer").value.trim(),
-    billAmountInr: Number($("billAmount").value),
-  };
-  if (!body.consumer || !body.billAmountInr) { setStatus("Enter number and bill amount"); return; }
-  const r = await api("/api/orders", body);
-  if (!r.ok) { setStatus("Order failed"); return; }
-  currentOrderId = r.orderId;
-  $("quotes").classList.remove("hidden");
-  $("quoteList").innerHTML = r.quotes.map((q) => `
-    <div class="quote">
-      <div><strong>${q.agent}</strong> · ★ ${q.rating} · ${q.completed} bills · bond ${q.bondPi} Pi</div>
-      <div class="pi">${q.piAmount} Pi <span class="note">+ 0.5 Pi platform fee · ~${q.etaMinutes} min</span></div>
-      <button data-quote="${q.id}" data-pi="${q.piAmount}">Choose &amp; Pay Pi</button>
-    </div>`).join("");
-  document.querySelectorAll("[data-quote]").forEach((btn) => {
-    btn.onclick = () => {
-      const total = Number(btn.dataset.pi) + 0.5;
-      payPi(total, "Globserva bill payment", { orderId: currentOrderId, quoteId: btn.dataset.quote });
-    };
-  });
-};
-
-$("premium").onclick = () => payPi(2, "Globserva Premium 1 month", { feature: "premium" });
-
-initPi();
+// Globserva frontend — Pi SDK Testnet. sandbox:true only for Testnet app.
+const SANDBOX=true; let accessToken=null,currentOrder=null;
+const $=id=>document.getElementById(id), setStatus=t=>{$("status").textContent=t};
+const services=[["📱","Mobile","Top-up / Data","Mobile Top-up / Data"],["💡","Utilities","Electricity / Water","Electricity"],["🌐","Internet","Home broadband","Home Internet"],["📺","TV / DTH","Recharge","TV / DTH"],["▶️","Streaming","Subscriptions","Streaming Subscription"],["🎵","Music","Subscriptions","Music Subscription"],["🎮","Gaming","Top-ups","Gaming Top-up"],["🚌","Transport","Toll / Metro","Transport / Toll"]];
+$("services").innerHTML=services.map(s=>`<div data-cat="${s[3]}">${s[0]}<b>${s[1]}</b><small>${s[2]}</small></div>`).join("");
+document.querySelectorAll("#services div").forEach(d=>d.onclick=()=>{document.querySelectorAll("#services div").forEach(x=>x.classList.remove("selected"));d.classList.add("selected");$("category").value=d.dataset.cat;window.scrollTo({top:document.querySelector(".card").offsetTop-10,behavior:"smooth"})});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");["home","orders","agents","premiumTab"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));renderOrders()});
+async function api(path,body){try{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json",...(accessToken?{Authorization:`Bearer ${accessToken}`}:{})},body:JSON.stringify(body||{})});return await r.json()}catch(e){return{ok:false,error:"backend_pending"}}}
+function onIncompletePaymentFound(p){return api("/api/payments/complete",{paymentId:p.identifier,txid:p.transaction&&p.transaction.txid})}
+async function initPi(){if(!window.Pi){setStatus("Open in Pi Browser for Pi login · Demo mode here");return}try{await Pi.init({version:"2.0",sandbox:SANDBOX});setStatus("Pi Testnet sandbox ready · Test-Pi only")}catch(e){setStatus("Pi SDK init pending in Pi Browser")}}
+$("login").onclick=async()=>{if(!window.Pi){setStatus("Pi SDK not available — open in Pi Browser");return}try{const a=await Pi.authenticate(["username","payments"],onIncompletePaymentFound);accessToken=a.accessToken;const v=await api("/api/verify",{});setStatus(`Hello, ${a.user.username} · verified: ${v.ok?"yes":"backend pending"}`);$("login").textContent="✓ "+a.user.username}catch(e){setStatus("Login failed: "+e.message)}};
+function saveOrder(o){const list=JSON.parse(localStorage.getItem("globserva_orders")||"[]");list.unshift(o);localStorage.setItem("globserva_orders",JSON.stringify(list.slice(0,20)));renderOrders()}
+function renderOrders(){const list=JSON.parse(localStorage.getItem("globserva_orders")||"[]");$("orderList").innerHTML=list.length?list.map(o=>`<div class="order"><span class="pill">${o.status}</span><div><b>${o.category}</b> · ${o.country}</div><div class="note">Consumer ••••${String(o.consumer).slice(-4)} · Biller amount ${o.billAmount}</div><div class="pi">${o.totalPi} Pi</div><div class="note">Agent: ${o.agent} · Proof verified before release</div></div>`).join(""):'<p class="note">No orders yet. Request a bill from Home.</p>'}
+function payPi(amount,memo,metadata,onDone){if(!window.Pi){setStatus("Demo mode: open in Pi Browser to pay Test-Pi");if(onDone)onDone(false);return}Pi.createPayment({amount,memo,metadata},{onReadyForServerApproval:id=>api("/api/payments/approve",{paymentId:id}),onReadyForServerCompletion:async(id,txid)=>{const r=await api("/api/payments/complete",{paymentId:id,txid});setStatus(r.ok?"Payment complete · Pi held for order":"Payment sent · server completion pending");if(onDone)onDone(true)},onCancel:()=>setStatus("Payment cancelled"),onError:e=>setStatus("Payment error: "+e.message)})}
+function demoQuotes(country){const base=country==="India"?58:42;return[{id:"demo1",agent:"Agent A · "+country,rating:4.9,completed:128,bondPi:500,piAmount:base,etaMinutes:10},{id:"demo2",agent:"Agent B · "+country,rating:4.8,completed:86,bondPi:200,piAmount:+(base*1.03).toFixed(1),etaMinutes:15},{id:"demo3",agent:"Agent C · "+country,rating:4.7,completed:54,bondPi:200,piAmount:+(base*1.06).toFixed(1),etaMinutes:20}]}
+$("requestQuotes").onclick=async()=>{const body={country:$("country").value,category:$("category").value,consumer:$("consumer").value.trim(),billAmount:Number($("billAmount").value)};if(!body.consumer||!body.billAmount){setStatus("Enter number and bill amount");return}setStatus("Requesting Pi Agent quotes…");let r=await api("/api/orders",body);let quotes=r.ok&&r.quotes?r.quotes:demoQuotes(body.country);currentOrder={...body,id:r.orderId||"demo-"+Date.now()};$("quotes").classList.remove("hidden");$("quoteList").innerHTML=quotes.map(q=>`<div class="quote"><div><strong>${q.agent}</strong> · ★ ${q.rating} · ${q.completed} bills · bond ${q.bondPi} Pi</div><div class="pi">${q.piAmount} Pi <span class="note">+ 0.5 Pi platform fee · ~${q.etaMinutes} min</span></div><button data-agent="${q.agent}" data-pi="${q.piAmount}">Choose & Pay Pi</button></div>`).join("")+(r.ok?"":'<p class="note">Demo agent offers shown until live agents/backend are connected.</p>');document.querySelectorAll("[data-pi]").forEach(btn=>btn.onclick=()=>{const total=+(Number(btn.dataset.pi)+0.5).toFixed(2);payPi(total,"Globserva bill payment",{orderId:currentOrder.id},paid=>{saveOrder({...currentOrder,agent:btn.dataset.agent,totalPi:total,status:paid?"Paid · Held":"Demo · Not paid"});setStatus(paid?"Order paid · Pi held until proof verified":"Demo order saved · Open Pi Browser to pay Test-Pi")})});$("quotes").scrollIntoView({behavior:"smooth"})};
+$("joinAgent").onclick=async()=>{const body={name:$("agentName").value.trim(),country:$("agentCountry").value,city:$("agentCity").value.trim()};if(!body.name||!body.city){$("agentStatus").textContent="Enter agent/shop name and city.";return}const r=await api("/api/agents",body);localStorage.setItem("globserva_agent_waitlist",JSON.stringify(body));$("agentStatus").textContent=r.ok?"Agent waitlist joined. We will verify bond and rules before activation.":"Saved on this device. Live agent onboarding opens after backend + verification."};
+$("premium").onclick=()=>payPi(2,"Globserva Premium 1 month",{feature:"premium"},paid=>setStatus(paid?"Premium payment complete":"Demo: Premium is 2 Pi/month with 5-day free trial"));
+renderOrders();initPi();

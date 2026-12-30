@@ -1,52 +1,19 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Globserva for Pi — Universal Payment System</title>
-<script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<link rel="stylesheet" href="styles.css"><link rel="icon" href="logo.svg">
-</head><body><main class="app">
-<header class="hero">
-  <div class="badge">✓ Pi Testnet · Serious · Secure</div>
-  <img class="logo" src="logo.svg" alt="Globserva">
-  <p class="tag">Universal payment system for recharge, subscriptions &amp; bills</p>
-  <p class="sub">Paid with Pi · Fulfilled by Pi Agents worldwide · No CEX price</p>
-  <p id="status" class="status">Testnet sandbox build</p>
-  <button id="login">Login with Pi</button>
-  <div class="trust"><span>🛡 Shield trust</span><span>✓ Proof verified</span><span>π Pi only</span></div>
-</header>
-
-<section class="services">
-  <div>📱<b>Mobile</b><small>Top-up / Data</small></div>
-  <div>💡<b>Utilities</b><small>Electricity / Water</small></div>
-  <div>▶️<b>Streaming</b><small>Subscriptions</small></div>
-  <div>🎮<b>Gaming</b><small>Top-ups</small></div>
-</section>
-
-<section class="card">
-  <h2>Request a bill payment</h2>
-  <p class="note">Pay family bills at home from anywhere. Service delivered directly, no cash.</p>
-  <label>Service country<select id="country">
-    <option>India</option><option>Nigeria</option><option>Vietnam</option><option>Philippines</option><option>Indonesia</option><option>Pakistan</option><option>Bangladesh</option><option>Kenya</option><option>Ghana</option><option>Brazil</option><option>Other (join waitlist)</option>
-  </select></label>
-  <label>Service<select id="category">
-    <option>Mobile Top-up / Data</option><option>Electricity</option><option>Home Internet</option><option>TV / DTH</option><option>Water / Gas</option><option>Streaming Subscription</option><option>Music Subscription</option><option>Gaming Top-up</option><option>Gift Card</option><option>Transport / Toll</option><option>Other Bill</option>
-  </select></label>
-  <label>Consumer / Mobile number<input id="consumer" inputmode="numeric" placeholder="Enter number"></label>
-  <label>Bill / service amount (biller amount, local currency)<input id="billAmount" inputmode="decimal" placeholder="e.g. 299"></label>
-  <button id="requestQuotes">Request Pi quotes from Agents</button>
-  <p class="note">Agents quote their own Pi price. No exchange rate is used.</p>
-</section>
-
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Globserva for Pi — Universal Payment System</title><script src="https://sdk.minepi.com/pi-sdk.js"></script><link rel="stylesheet" href="styles.css"><link rel="icon" href="logo.svg"></head><body><main class="app">
+<header class="hero"><div class="badge">✓ Pi Testnet · Utility first</div><img class="logo" src="logo.svg" alt="Globserva"><p class="tag">Universal payment system for recharge, subscriptions & bills</p><p class="sub">Paid with Pi · Fulfilled by Pi Agents worldwide · No CEX price</p><p id="status" class="status">Testnet sandbox · Test-Pi only · No real payment</p><button id="login">Login with Pi</button><div class="trust"><span>🛡 Shield trust</span><span>✓ Proof verified</span><span>π Pi only</span><span>🌍 Global agents</span></div></header>
+<nav class="tabs"><button data-tab="home" class="active">Home</button><button data-tab="orders">Orders</button><button data-tab="agents">Agents</button><button data-tab="premiumTab">Premium</button></nav>
+<section id="tab-home">
+<div class="services" id="services"></div>
+<section class="card"><h2>Request a bill payment</h2><p class="note">Pay family bills at home from anywhere. Service delivered directly, no cash remittance.</p>
+<label>Service country<select id="country"><option>India</option><option>Nigeria</option><option>Vietnam</option><option>Philippines</option><option>Indonesia</option><option>Pakistan</option><option>Bangladesh</option><option>Kenya</option><option>Ghana</option><option>Brazil</option><option>Other (join waitlist)</option></select></label>
+<label>Service<select id="category"><option>Mobile Top-up / Data</option><option>Electricity</option><option>Home Internet</option><option>TV / DTH</option><option>Water / Gas</option><option>Streaming Subscription</option><option>Music Subscription</option><option>Gaming Top-up</option><option>Gift Card</option><option>Transport / Toll</option><option>Other Bill</option></select></label>
+<label>Consumer / Mobile number<input id="consumer" inputmode="numeric" autocomplete="off" placeholder="Enter number"></label>
+<label>Bill / service amount (biller amount, local currency)<input id="billAmount" inputmode="decimal" placeholder="e.g. 299"></label>
+<button id="requestQuotes">Request Pi quotes from Agents</button><p class="note">Agents quote their own Pi price. No exchange rate, no CEX price. Never share passphrase or passwords.</p></section>
 <section id="quotes" class="card hidden"><h2>Pi Agent offers</h2><div id="quoteList"></div></section>
-
-<section class="card premium">
-  <div class="badge">PREMIUM</div><h2>Globserva Premium</h2>
-  <p><b>2 Pi/month</b> · 5-day free trial · platform fee waived · bill reminders · family bills</p>
-  <button id="premium">Pay Premium with Pi</button>
+<section class="steps"><div><b>1</b><span>Request bill</span></div><div><b>2</b><span>Agent quotes Pi</span></div><div><b>3</b><span>Pay Pi, proof verified</span></div></section>
 </section>
-
-<section class="steps">
-  <div><b>1</b><span>Request bill</span></div><div><b>2</b><span>Agent quotes Pi</span></div><div><b>3</b><span>Pay Pi, proof verified</span></div>
-</section>
-<footer>Utility first · Real bills · Pi circulates peer-to-peer · Product before token<br>Globserva for Pi — by Raktechx</footer>
+<section id="tab-orders" class="hidden"><section class="card"><h2>My orders</h2><div id="orderList"><p class="note">No orders yet. Request a bill from Home.</p></div></section></section>
+<section id="tab-agents" class="hidden"><section class="card"><h2>Earn Pi as a Pi Agent</h2><p class="note">Local shops and Pioneers fulfil bills in their country and earn Pi. Bond, rating, proof and dispute rules protect users.</p><label>Shop / Agent name<input id="agentName" placeholder="Your shop or name"></label><label>Country<select id="agentCountry"><option>India</option><option>Nigeria</option><option>Vietnam</option><option>Philippines</option><option>Indonesia</option><option>Pakistan</option><option>Bangladesh</option><option>Kenya</option><option>Ghana</option><option>Brazil</option><option>Other</option></select></label><label>City<input id="agentCity" placeholder="City"></label><button id="joinAgent">Join Agent Waitlist</button><p id="agentStatus" class="note"></p></section><section class="card"><h2>Agent safety rules</h2><p class="note">✓ True proof only<br>✓ Follow local laws & brand terms<br>✓ Never ask passphrase/password<br>✓ No cash-out, gambling or shared accounts</p></section></section>
+<section id="tab-premiumTab" class="hidden"><section class="card premium"><div class="badge">PREMIUM</div><h2>Globserva Premium</h2><p class="price">2 Pi/month</p><p>5-day free trial · platform fee waived · bill reminders · family bills · priority support</p><button id="premium">Start Premium with Pi</button><p class="note">Testnet: Test-Pi only. Cancel anytime in Pi subscription settings where available.</p></section></section>
+<footer>Utility first · Real bills · Pi circulates peer-to-peer · Product before token<br><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a><br>Globserva for Pi — by Raktechx · Independent app, not affiliated with Pi Core Team</footer>
 </main><script src="app.js"></script></body></html>
