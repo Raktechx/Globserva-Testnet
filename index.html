@@ -1,64 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Globserva for Pi — Universal Payment System</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<link rel="stylesheet" href="styles.css">
-<link rel="icon" href="logo.svg">
-</head>
-<body>
-<main class="app">
-  <header>
-    <img class="logo" src="logo.svg" alt="Globserva">
-    <p class="tag">Pay bills &amp; services worldwide with Pi · Pi-only · No CEX price</p>
-    <p id="status" class="status">Testnet sandbox build</p>
-    <button id="login">Login with Pi</button>
-  </header>
+<link rel="stylesheet" href="styles.css"><link rel="icon" href="logo.svg">
+</head><body><main class="app">
+<header class="hero">
+  <div class="badge">✓ Pi Testnet · Serious · Secure</div>
+  <img class="logo" src="logo.svg" alt="Globserva">
+  <p class="tag">Universal payment system for recharge, subscriptions &amp; bills</p>
+  <p class="sub">Paid with Pi · Fulfilled by Pi Agents worldwide · No CEX price</p>
+  <p id="status" class="status">Testnet sandbox build</p>
+  <button id="login">Login with Pi</button>
+  <div class="trust"><span>🛡 Shield trust</span><span>✓ Proof verified</span><span>π Pi only</span></div>
+</header>
 
-  <section class="card">
-    <h2>Request a bill payment</h2>
-    <label>Service country
-      <select id="country">
-        <option>India</option><option>Nigeria</option><option>Vietnam</option>
-        <option>Philippines</option><option>Indonesia</option><option>Pakistan</option>
-        <option>Bangladesh</option><option>Kenya</option><option>Ghana</option>
-        <option>Brazil</option><option>Other (join waitlist)</option>
-      </select>
-    </label>
-    <label>Service
-      <select id="category">
-        <option>Mobile Top-up / Data</option><option>Electricity</option>
-        <option>Home Internet</option><option>TV / DTH</option><option>Water / Gas</option>
-        <option>Streaming Subscription</option><option>Music Subscription</option>
-        <option>Gaming Top-up</option><option>Gift Card</option>
-        <option>Transport / Toll</option><option>Other Bill</option>
-      </select>
-    </label>
-    <label>Consumer / Mobile number
-      <input id="consumer" inputmode="numeric" placeholder="Enter number">
-    </label>
-    <label>Bill / service amount (biller amount, local currency)
-      <input id="billAmount" inputmode="decimal" placeholder="e.g. 299">
-    </label>
-    <button id="requestQuotes">Request Pi quotes from Agents</button>
-    <p class="note">Agents quote their own Pi price. No exchange rate is used.</p>
-  </section>
+<section class="services">
+  <div>📱<b>Mobile</b><small>Top-up / Data</small></div>
+  <div>💡<b>Utilities</b><small>Electricity / Water</small></div>
+  <div>▶️<b>Streaming</b><small>Subscriptions</small></div>
+  <div>🎮<b>Gaming</b><small>Top-ups</small></div>
+</section>
 
-  <section id="quotes" class="card hidden">
-    <h2>Pi Agent offers</h2>
-    <div id="quoteList"></div>
-  </section>
+<section class="card">
+  <h2>Request a bill payment</h2>
+  <p class="note">Pay family bills at home from anywhere. Service delivered directly, no cash.</p>
+  <label>Service country<select id="country">
+    <option>India</option><option>Nigeria</option><option>Vietnam</option><option>Philippines</option><option>Indonesia</option><option>Pakistan</option><option>Bangladesh</option><option>Kenya</option><option>Ghana</option><option>Brazil</option><option>Other (join waitlist)</option>
+  </select></label>
+  <label>Service<select id="category">
+    <option>Mobile Top-up / Data</option><option>Electricity</option><option>Home Internet</option><option>TV / DTH</option><option>Water / Gas</option><option>Streaming Subscription</option><option>Music Subscription</option><option>Gaming Top-up</option><option>Gift Card</option><option>Transport / Toll</option><option>Other Bill</option>
+  </select></label>
+  <label>Consumer / Mobile number<input id="consumer" inputmode="numeric" placeholder="Enter number"></label>
+  <label>Bill / service amount (biller amount, local currency)<input id="billAmount" inputmode="decimal" placeholder="e.g. 299"></label>
+  <button id="requestQuotes">Request Pi quotes from Agents</button>
+  <p class="note">Agents quote their own Pi price. No exchange rate is used.</p>
+</section>
 
-  <section class="card">
-    <h2>Premium</h2>
-    <p>10 Pi/month · platform fee waived · bill reminders · family bills</p>
-    <button id="premium">Pay Premium with Pi</button>
-  </section>
+<section id="quotes" class="card hidden"><h2>Pi Agent offers</h2><div id="quoteList"></div></section>
 
-  <footer>Utility first · Real bills · Pi circulates peer-to-peer · Product before token</footer>
-</main>
-<script src="app.js"></script>
-</body>
-</html>
+<section class="card premium">
+  <div class="badge">PREMIUM</div><h2>Globserva Premium</h2>
+  <p><b>10 Pi/month</b> · platform fee waived · bill reminders · family bills</p>
+  <button id="premium">Pay Premium with Pi</button>
+</section>
+
+<section class="steps">
+  <div><b>1</b><span>Request bill</span></div><div><b>2</b><span>Agent quotes Pi</span></div><div><b>3</b><span>Pay Pi, proof verified</span></div>
+</section>
+<footer>Utility first · Real bills · Pi circulates peer-to-peer · Product before token<br>Globserva for Pi — by Raktechx</footer>
+</main><script src="app.js"></script></body></html>
