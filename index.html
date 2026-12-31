@@ -1,28 +1,168 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Globserva for Pi — Recharge & Bills with Pi</title><meta name="description" content="Pay real local recharge and bills with Pi. Local Pi Agents fulfil, proof verified before Pi release, simple 1% flat fee."><script src="https://sdk.minepi.com/pi-sdk.js"></script><link rel="stylesheet" href="styles.css"><link rel="icon" href="logo.svg"></head><body><main class="app">
-<header class="hero"><div class="badge">✓ Pi Testnet · Utility first</div><img class="logo" src="logo.svg" alt="Globserva"><p class="tag">Recharge & bills — one Pi app</p><p class="sub">Micro payments first · 1 Pi = 1 Pi · Pi Agents earn Pi worldwide</p><p id="status" class="status">Testnet sandbox · Test-Pi only · No real payment</p><button id="login">Login with Pi</button><select id="lang" aria-label="Language"><option value="en">🌍 English</option><option value="hi">Hindi</option><option value="es">Spanish</option><option value="zh">Chinese</option><option value="ar">Arabic</option><option value="fr">French</option><option value="pt">Portuguese</option><option value="ru">Russian</option><option value="id">Bahasa Indonesia</option><option value="ur">Urdu</option></select><div class="stats"><div><b>1%</b><span>flat fee</span></div><div><b>Proof</b><span>verified before release</span></div><div><b>Micro</b><span>tiny orders welcome</span></div></div><div class="trust"><span>🛡 Shield trust</span><span>✓ Proof verified</span><span>π Pi only</span><span>🌍 Global agents</span></div></header>
-<nav class="tabs"><button data-tab="home" class="active">Home</button><button data-tab="orders">Orders</button><button data-tab="agents">Agents</button></nav>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Globserva for Pi — Earn Pi. Pay Family Bills. Worldwide.</title>
+<meta name="description" content="Pioneers earn Pi as local agents. Families pay recharge and bills from anywhere. Top 10 worldwide services, micro Pi, 1% flat fee, proof verified before release.">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="logo.svg">
+</head>
+<body>
+<main class="app">
+
+<header class="hero">
+  <div class="badge">✓ Pi Testnet · Utility first · Test-Pi only</div>
+  <img class="logo" src="logo.svg" alt="Globserva">
+  <h1 class="tag">Earn Pi. Pay family bills.<br>Anywhere in the world.</h1>
+  <p class="sub">Local Pioneers fulfil real recharge &amp; bills and earn Pi. Families pay from abroad — service delivered directly, no cash.</p>
+  <p id="status" class="status">Testnet sandbox · Test-Pi only · No real payment</p>
+  <div class="hero-actions">
+    <button id="login">Login with Pi</button>
+    <select id="lang" aria-label="Language">
+      <option value="en">🌍 English</option><option value="hi">Hindi</option><option value="es">Spanish</option><option value="zh">Chinese</option><option value="ar">Arabic</option><option value="fr">French</option><option value="pt">Portuguese</option><option value="ru">Russian</option><option value="id">Bahasa Indonesia</option><option value="ur">Urdu</option>
+    </select>
+  </div>
+  <div class="stats">
+    <div><b>1%</b><span>flat fee · no min / max</span></div>
+    <div><b>Proof</b><span>verified before Pi release</span></div>
+    <div><b>Micro</b><span>tiny orders from 0.02 Pi</span></div>
+  </div>
+  <div class="trust"><span>🛡 Bond protected</span><span>✓ Proof verified</span><span>π Pi only · 1 Pi = 1 Pi</span><span>🌍 Worldwide agents</span></div>
+</header>
+
+<nav class="tabs" aria-label="Main">
+  <button data-tab="home" class="active">Home</button>
+  <button data-tab="orders">Orders</button>
+  <button data-tab="agents">Earn Pi</button>
+</nav>
+
 <section id="tab-home">
-<section class="card"><h2>Why Pioneers come to Globserva</h2><div class="trustgrid"><div><b>👥 Pi Agents earn Pi</b><span>Earn Pi by fulfilling local recharge and bills. Real work, real Pi.</span></div><div><b>π 1 Pi = 1 Pi</b><span>No CEX price, no exchange rate. Agents quote Pi for real utility.</span></div><div><b>⚡ Micro payments first</b><span>Tiny orders welcome. Fee 1% flat.</span></div><div><b>🏠 Family bills from anywhere</b><span>Pay family recharge and bills at home from anywhere. Service delivered directly, no cash.</span></div></div></section><section class="card"><h2>🔍 Search service</h2><input id="search" aria-label="Search service" placeholder="Mobile, internet, electricity..."><p class="note">Micro Pi · family bills from anywhere · local Pi Agents</p></section><section class="card popular"><h2>Top 10 worldwide services</h2><div class="chips"><span>Mobile Recharge</span><span>Internet</span><span>Electricity</span><span>Water / Gas</span><span>Education Fees</span><span>Local Bills</span></div><p class="note">Only real local services. No brand accounts, no gift cards, no shared accounts. Testnet pilot: agent onboarding in progress, example offers are clearly marked.</p></section><div class="services" id="services"></div>
-<section class="card"><h2>Request recharge / bill</h2><p class="note">Pay family bills at home from anywhere. Service delivered directly, no cash remittance.</p>
-<label>Service country<select id="country"><option>India</option><option>Nigeria</option><option>Vietnam</option><option>Philippines</option><option>Indonesia</option><option>Pakistan</option><option>Bangladesh</option><option>Kenya</option><option>Ghana</option><option>Brazil</option><option>Other (join waitlist)</option></select></label>
-<label>Service<select id="category"><option>Mobile Top-up / Data</option><option>Home Internet</option><option>Electricity</option><option>Water / Gas</option><option>Education Fees</option><option>Other Bill</option></select></label>
-<label>Service provider (actual provider name)<select id="provider"><optgroup label="Mobile — India"><option>Jio</option><option>Airtel</option><option>Vi (Vodafone Idea)</option><option>BSNL</option></optgroup><optgroup label="Internet — India"><option>JioFiber</option><option>Airtel Xstream Fiber</option><option>BSNL Bharat Fibre</option><option>ACT Fibernet</option><option>Hathway</option><option>Excitel</option><option>Tata Play Fiber</option></optgroup><optgroup label="Electricity — India"><option>PGVCL (Gujarat)</option><option>MGVCL (Gujarat)</option><option>DGVCL (Gujarat)</option><option>UGVCL (Gujarat)</option><option>Torrent Power</option><option>Adani Electricity</option><option>Tata Power</option><option>BSES</option><option>MSEDCL (Mahavitaran)</option><option>BESCOM</option><option>Other electricity board</option></optgroup><optgroup label="Water / Gas — India"><option>Gujarat Gas</option><option>Adani Gas</option><option>Mahanagar Gas</option><option>Indraprastha Gas (IGL)</option><option>Delhi Jal Board</option><option>BWSSB</option><option>Other water / gas provider</option></optgroup><optgroup label="Mobile — Worldwide"><option>MTN (Nigeria / Ghana)</option><option>Airtel (Nigeria / Kenya)</option><option>Glo (Nigeria)</option><option>Viettel (Vietnam)</option><option>Vinaphone (Vietnam)</option><option>Mobifone (Vietnam)</option><option>Globe (Philippines)</option><option>Smart (Philippines)</option><option>DITO (Philippines)</option><option>Telkomsel (Indonesia)</option><option>Indosat (Indonesia)</option><option>XL Axiata (Indonesia)</option><option>Jazz (Pakistan)</option><option>Zong (Pakistan)</option><option>Telenor (Pakistan)</option><option>Ufone (Pakistan)</option><option>Grameenphone (Bangladesh)</option><option>Robi (Bangladesh)</option><option>Banglalink (Bangladesh)</option><option>Safaricom (Kenya)</option><option>Telecel (Ghana)</option><option>Vivo (Brazil)</option><option>Claro (Brazil)</option><option>TIM (Brazil)</option></optgroup><optgroup label="Utilities — Worldwide"><option>Local electricity provider</option><option>Local water provider</option><option>Local gas provider</option><option>Local internet provider</option></optgroup><option>Other provider (write in bill amount note to agent)</option></select></label><p class="note">Provider names are for identification only. Globserva is not affiliated with these providers. Availability depends on a verified local Pi Agent in your area.</p><label>Consumer / Mobile number<input id="consumer" inputmode="numeric" autocomplete="off" placeholder="Enter number"></label>
-<label>Bill / service amount (biller amount, local currency)<input id="billAmount" inputmode="decimal" placeholder="e.g. 299"></label>
-<button id="requestQuotes">Request Pi quotes from Agents</button><p class="note">Agents quote their own Pi price. No exchange rate, no CEX price. Never share passphrase or passwords.</p></section>
-<section class="card"><h2>💎 Fees — fully clear</h2><p class="note">Agent quote: Pi set by agent<br>Platform fee: <b>1% flat</b><br>Pi network fee: ~0.01 Pi (to Pi Network)<br>Agent fee: <b>0%</b> · Hidden fees: <b>none</b></p></section><section id="quotes" class="card hidden"><h2>Pi Agent offers</h2><div id="quoteList"></div></section>
-<section class="steps"><div><b>1</b><span>Request bill</span></div><div><b>2</b><span>Agent quotes Pi</span></div><div><b>3</b><span>Pay Pi, proof verified</span></div></section>
-</section>
-<section id="tab-orders" class="hidden"><section class="card"><h2>My orders</h2><p class="note">Status: Paid → Agent working → Proof uploaded → Done · Dispute if needed, Pi stays held.</p><div id="orderList"><p class="note">No orders yet. Request a bill from Home.</p></div></section></section>
-<section id="tab-agents" class="hidden">
-<section class="card"><h2>💰 Earn Pi as a Pi Agent</h2><p class="note">Local shops & Pioneers: fulfil recharge and bills in your country, earn micro Pi. 1 Pi = 1 Pi.</p>
-<div class="stats"><div><b>0.02 Pi</b><span>orders from</span></div><div><b>0.1 Pi</b><span>bond to start</span></div><div><b>0%</b><span>agent fee</span></div></div>
-<p class="note">Practical example: 10 orders/day × 0.02 Pi = <b>0.2 Pi/day</b> · about 6 Pi/month. Earnings depend on real orders, no guarantee.</p>
-<label>Shop / Agent name<input id="agentName" placeholder="Your shop or name"></label><label>Country<select id="agentCountry"><option>India</option><option>Nigeria</option><option>Vietnam</option><option>Philippines</option><option>Indonesia</option><option>Pakistan</option><option>Bangladesh</option><option>Kenya</option><option>Ghana</option><option>Brazil</option><option>Other</option></select></label><label>City<input id="agentCity" placeholder="City"></label>
-<label>Services you can fulfil<select id="agentService"><option>Mobile Recharge</option><option>Internet / Utilities</option><option>Education Fees</option><option>All local bills</option></select></label>
-<button id="joinAgent">Join Agent Waitlist — Free</button><p id="agentStatus" class="note"></p></section>
-<section class="card"><h2>📋 Live orders for agents</h2><div id="agentOrders"><p class="note">User orders appear here — agents quote micro Pi.</p></div></section><section class="card"><h2>🏆 Agent levels</h2><p class="note">🥉 Starter — bond 0.1 Pi · order cap 0.1 Pi<br>🥈 Trusted — bond 0.5 Pi · cap 0.5 Pi · 50+ orders<br>🥇 Pro — bond 2 Pi · cap 2 Pi · 200+ orders · priority orders</p></section>
-<section class="card"><h2>🛡 Agent safety rules</h2><p class="note">✓ True proof only, Pi released after proof verified<br>✓ Withdraw accumulated balance — saves network fees<br>✓ Follow local laws & brand terms<br>✓ Never ask passphrase/password<br>✓ No cash-out, gambling or shared accounts<br>✓ Bond locked before orders, cannot withdraw with open orders<br>✓ Order cap never above bond level<br>✓ Fraud/wrong proof: bond used for refund first<br>✓ New agent: small orders only, manual proof check<br>✓ Bond release only after dispute period ends</p></section>
+  <section class="card">
+    <p class="eyebrow">Why Pioneers come here</p>
+    <h2>Not just an app. A reason to return every month.</h2>
+    <div class="trustgrid">
+      <div><b>💰 Agents earn Pi</b><span>Local shops &amp; Pioneers fulfil recharge and bills in their country. Real work, real Pi, 0% agent fee.</span></div>
+      <div><b>🏠 Family bills from abroad</b><span>Pay home mobile, internet and electricity from anywhere. Service goes directly to family — never cash.</span></div>
+      <div><b>🔁 Monthly repeat need</b><span>Recharge, broadband and utilities come every month. One trusted place, repeat in seconds.</span></div>
+      <div><b>⚡ Micro Pi, clear price</b><span>Tiny orders welcome. Agent quotes Pi, platform fee 1% flat. No CEX price, no exchange rate.</span></div>
+      <div><b>🛡 Trust before release</b><span>Pi is held until proof is verified. Bond, dispute and refund protection on every order.</span></div>
+      <div><b>🎁 Future Rakglob rewards</b><span>Cashback and agent rewards later — only if Pi officially permits ecosystem tokens. Product first.</span></div>
+    </div>
+  </section>
+
+  <section class="card popular">
+    <p class="eyebrow">Worldwide · practical · repeat</p>
+    <h2>Top 10 worldwide services</h2>
+    <input id="search" aria-label="Search service" placeholder="Search mobile, internet, electricity…">
+    <div class="chips">
+      <span>1 Mobile Recharge</span><span>2 Mobile Data</span><span>3 Home Internet</span><span>4 Electricity</span><span>5 Water</span>
+      <span>6 Gas / LPG</span><span>7 Education Fees</span><span>8 TV / DTH</span><span>9 Transport Pass</span><span>10 Local Bills</span>
+    </div>
+    <p class="note">Only real local services a verified Pi Agent can actually fulfil. No brand accounts, no gift cards, no shared accounts. Testnet pilot: agent onboarding in progress — example offers are clearly marked “Testnet example agent”.</p>
+  </section>
+
+  <div class="services" id="services" aria-label="Choose a service"></div>
+
+  <section class="card">
+    <p class="eyebrow">Step 1 · Request</p>
+    <h2>Request recharge / bill</h2>
+    <p class="note">Choose the service country and actual provider. Local agents quote their own micro Pi price.</p>
+    <label>Service country
+      <select id="country"><option>India</option><option>Nigeria</option><option>Vietnam</option><option>Philippines</option><option>Indonesia</option><option>Pakistan</option><option>Bangladesh</option><option>Kenya</option><option>Ghana</option><option>Brazil</option><option>Other (join waitlist)</option></select>
+    </label>
+    <label>Service
+      <select id="category"><option>Mobile Top-up / Data</option><option>Home Internet</option><option>Electricity</option><option>Water / Gas</option><option>Education Fees</option><option>Other Bill</option></select>
+    </label>
+    <label>Service provider (actual provider name)
+      <select id="provider">
+        <optgroup label="Mobile — India"><option>Jio</option><option>Airtel</option><option>Vi (Vodafone Idea)</option><option>BSNL</option></optgroup>
+        <optgroup label="Internet — India"><option>JioFiber</option><option>Airtel Xstream Fiber</option><option>BSNL Bharat Fibre</option><option>ACT Fibernet</option><option>Hathway</option><option>Excitel</option><option>Tata Play Fiber</option></optgroup>
+        <optgroup label="Electricity — India"><option>PGVCL (Gujarat)</option><option>MGVCL (Gujarat)</option><option>DGVCL (Gujarat)</option><option>UGVCL (Gujarat)</option><option>Torrent Power</option><option>Adani Electricity</option><option>Tata Power</option><option>BSES</option><option>MSEDCL (Mahavitaran)</option><option>BESCOM</option><option>Other electricity board</option></optgroup>
+        <optgroup label="Water / Gas — India"><option>Gujarat Gas</option><option>Adani Gas</option><option>Mahanagar Gas</option><option>Indraprastha Gas (IGL)</option><option>Delhi Jal Board</option><option>BWSSB</option><option>Other water / gas provider</option></optgroup>
+        <optgroup label="Mobile — Worldwide"><option>MTN (Nigeria / Ghana)</option><option>Airtel (Nigeria / Kenya)</option><option>Glo (Nigeria)</option><option>Viettel (Vietnam)</option><option>Vinaphone (Vietnam)</option><option>Mobifone (Vietnam)</option><option>Globe (Philippines)</option><option>Smart (Philippines)</option><option>DITO (Philippines)</option><option>Telkomsel (Indonesia)</option><option>Indosat (Indonesia)</option><option>XL Axiata (Indonesia)</option><option>Jazz (Pakistan)</option><option>Zong (Pakistan)</option><option>Telenor (Pakistan)</option><option>Ufone (Pakistan)</option><option>Grameenphone (Bangladesh)</option><option>Robi (Bangladesh)</option><option>Banglalink (Bangladesh)</option><option>Safaricom (Kenya)</option><option>Telecel (Ghana)</option><option>Vivo (Brazil)</option><option>Claro (Brazil)</option><option>TIM (Brazil)</option></optgroup>
+        <optgroup label="Utilities — Worldwide"><option>Local electricity provider</option><option>Local water provider</option><option>Local gas provider</option><option>Local internet provider</option><option>Local TV / DTH provider</option><option>Local transport provider</option></optgroup>
+        <option>Other provider</option>
+      </select>
+    </label>
+    <p class="note">Provider names are for identification only. Globserva is not affiliated with these providers. Availability depends on a verified local Pi Agent in your area.</p>
+    <label>Consumer / Mobile number<input id="consumer" inputmode="numeric" autocomplete="off" placeholder="Enter number — masked after order"></label>
+    <label>Bill / service amount (biller amount, local currency)<input id="billAmount" inputmode="decimal" placeholder="e.g. 299"></label>
+    <button id="requestQuotes">Request Pi quotes from Agents</button>
+    <p class="note">Agents quote Pi for real utility. No exchange rate, no CEX price. Never share your passphrase or passwords.</p>
+  </section>
+
+  <section id="quotes" class="card hidden"><h2>Pi Agent offers</h2><p class="note">Compare quote, bond and level. Testnet example agents are marked clearly until live verified agents join.</p><div id="quoteList"></div></section>
+
+  <section class="steps">
+    <div><b>1</b><span>Request bill</span></div>
+    <div><b>2</b><span>Agent quotes micro Pi</span></div>
+    <div><b>3</b><span>Pay Pi · proof verified · released</span></div>
+  </section>
+
+  <section class="card">
+    <p class="eyebrow">Clear pricing</p>
+    <h2>Fees — simple and fully clear</h2>
+    <p class="note">Agent quote: Pi set by agent<br>Platform fee: <b>1% flat</b> · no minimum · no maximum<br>Pi network fee: ~0.01 Pi (to Pi Network)<br>Agent fee: <b>0%</b> · Hidden fees: <b>none</b></p>
+  </section>
 </section>
 
-<section class="card trustcard"><h2>🛡 Trust, Privacy & Protection</h2><div class="trustgrid"><div><b>🔐 Security first</b><span>Pi login only. We never ask passphrase, private key or passwords.</span></div><div><b>👁 Privacy protected</b><span>Only essential data. Consumer number masked, shared only with your assigned agent.</span></div><div><b>✓ Proof before release</b><span>Pi held until agent proof is verified. Dispute and refund protection.</span></div><div><b>📜 Rules followed</b><span>Pi Core Team rules, Pi-only payments, no CEX price, no cash-out, no gambling.</span></div><div><b>💎 Clear fees</b><span>1% flat fee. No hidden fees.</span></div><div><b>🌍 Data protection</b><span>HTTPS, access control, encrypted storage plan, delete request support.</span></div></div><p class="note"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a> · Independent app by Raktechx, not affiliated with Pi Core Team.</p></section><section class="card"><h2>Future: Rakglob utility</h2><p class="note">Product first. Rakglob is a future utility concept only — cashback, fee benefits and agent rewards — launched only if Pi officially permits ecosystem tokens on Mainnet. No token sale, no price or profit promise today.</p></section><footer>Globserva for Pi — by Raktechx · Utility first · Product before token</footer>
-</main><script src="app.js"></script></body></html>
+<section id="tab-orders" class="hidden">
+  <section class="card"><h2>My orders</h2><p class="note">Paid → Agent working → Proof uploaded → Done. Dispute if needed — Pi stays held until proof is verified.</p><div id="orderList"><p class="note">No orders yet. Request a bill from Home.</p></div></section>
+</section>
+
+<section id="tab-agents" class="hidden">
+  <section class="card">
+    <p class="eyebrow">For local shops &amp; Pioneers</p>
+    <h2>💰 Earn Pi as a Pi Agent</h2>
+    <p class="note">Fulfil top-10 local services in your country and earn micro Pi. Pi circulates peer-to-peer — exactly the utility Pi was made for.</p>
+    <div class="stats"><div><b>0.02 Pi</b><span>orders from</span></div><div><b>0.1 Pi</b><span>bond to start</span></div><div><b>0%</b><span>agent fee</span></div></div>
+    <p class="note">Practical example: 10 orders/day × 0.02 Pi = <b>0.2 Pi/day</b> · about 6 Pi/month. Earnings depend on real orders — no guarantee.</p>
+    <label>Shop / Agent name<input id="agentName" placeholder="Your shop or name"></label>
+    <label>Country<select id="agentCountry"><option>India</option><option>Nigeria</option><option>Vietnam</option><option>Philippines</option><option>Indonesia</option><option>Pakistan</option><option>Bangladesh</option><option>Kenya</option><option>Ghana</option><option>Brazil</option><option>Other</option></select></label>
+    <label>City<input id="agentCity" placeholder="City"></label>
+    <label>Services you can fulfil<select id="agentService"><option>Mobile Recharge</option><option>Internet / Utilities</option><option>Education Fees</option><option>All local bills</option></select></label>
+    <button id="joinAgent">Join Agent Waitlist — Free</button>
+    <p id="agentStatus" class="note"></p>
+  </section>
+
+  <section class="card"><h2>📋 Live orders for agents</h2><div id="agentOrders"><p class="note">User orders appear here — agents quote micro Pi.</p></div></section>
+
+  <section class="card">
+    <h2>🏆 Agent levels &amp; bond</h2>
+    <p class="note">🥉 Starter — bond 0.1 Pi · order cap 0.1 Pi<br>🥈 Trusted — bond 0.5 Pi · cap 0.5 Pi · 50+ orders<br>🥇 Pro — bond 2 Pi · cap 2 Pi · 200+ orders · priority orders</p>
+    <p class="note">Bond is locked trust security: no withdrawal with open orders, order cap never above bond or earned level, fraud/wrong proof refunded from bond first, release only after the dispute period.</p>
+  </section>
+
+  <section class="card">
+    <h2>🛡 Agent safety rules</h2>
+    <p class="note">✓ True proof only — Pi released after proof verified<br>✓ Withdraw accumulated balance — saves network fees<br>✓ Follow local laws &amp; provider terms<br>✓ Never ask passphrase/password<br>✓ No cash-out, gambling or shared accounts<br>✓ New agents: small orders only, manual proof check</p>
+  </section>
+</section>
+
+<section class="card trustcard">
+  <p class="eyebrow">Trust by design</p>
+  <h2>🛡 Trust, Privacy &amp; Protection</h2>
+  <div class="trustgrid">
+    <div><b>🔐 Security first</b><span>Pi login only. We never ask passphrase, private key or passwords.</span></div>
+    <div><b>👁 Privacy protected</b><span>Only essential data. Consumer number masked, shared only with your assigned agent.</span></div>
+    <div><b>✓ Proof before release</b><span>Pi held until agent proof is verified. Dispute and refund protection.</span></div>
+    <div><b>📜 Rules followed</b><span>Pi Core Team rules, Pi-only payments, no CEX price, no cash-out, no gambling.</span></div>
+    <div><b>💎 Clear fees</b><span>1% flat fee. No hidden fees.</span></div>
+    <div><b>🌍 Data protection</b><span>HTTPS, access control, encrypted storage plan, delete-request support.</span></div>
+  </div>
+  <p class="note"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a> · Independent app by Raktechx, not affiliated with Pi Core Team.</p>
+</section>
+
+<section class="card">
+  <p class="eyebrow">Product before token</p>
+  <h2>Future: Rakglob utility</h2>
+  <p class="note">Rakglob is a future utility concept only — order cashback, fee benefits and agent rewards inside Globserva. It launches only if Pi officially permits ecosystem tokens on Mainnet, after real users and repeat orders. No token sale, no price or profit promise today. Pi stays the main payment coin.</p>
+</section>
+
+<footer>Globserva for Pi — by Raktechx<br>Utility first · Micro Pi · Product before token</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

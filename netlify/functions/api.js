@@ -160,9 +160,14 @@ exports.handler = async (event) => {
     const category = cleanText(body.category, 60);
     const consumer = cleanText(body.consumer, 40); // never echoed back; store encrypted + masked in DB phase
     const billAmount = Number(body.billAmount);
+    const provider = cleanText(body.provider, 80); // actual provider name, identification only
+    const service = cleanText(body.service, 40); // distinct top-10 service, if sent
     const COUNTRIES = ["India","Nigeria","Vietnam","Philippines","Indonesia","Pakistan","Bangladesh","Kenya","Ghana","Brazil","Other (join waitlist)"];
     const CATEGORIES = ["Mobile Top-up / Data","Home Internet","Electricity","Water / Gas","Education Fees","Other Bill"];
+    const TOP10_SERVICES = ["Mobile Recharge","Mobile Data","Home Internet","Electricity","Water","Gas / LPG","Education","TV / DTH","Transport","Local Bills"];
     if (!COUNTRIES.includes(country) || !CATEGORIES.includes(category) ||
+        (service && !TOP10_SERVICES.includes(service) && !CATEGORIES.includes(service)) ||
+        (provider && !/^[A-Za-z0-9 ()/&.,'-]{2,80}$/.test(provider)) ||
         !/^[0-9+\- ]{5,20}$/.test(consumer) ||
         !Number.isFinite(billAmount) || billAmount <= 0 || billAmount > 1_000_000) {
       return json(400, { ok: false, error: "invalid_order" }, origin);
@@ -176,11 +181,13 @@ exports.handler = async (event) => {
     const name = cleanText(body.name, 80);
     const city = cleanText(body.city, 80);
     const country = cleanText(body.country, 60);
+    const service = cleanText(body.service, 40);
     const COUNTRIES = ["India","Nigeria","Vietnam","Philippines","Indonesia","Pakistan","Bangladesh","Kenya","Ghana","Brazil","Other"];
-    if (!name || !city || !COUNTRIES.includes(country)) return json(400, { ok: false, error: "invalid_agent" }, origin);
+    const AGENT_SERVICES = ["Mobile Recharge","Internet / Utilities","Education Fees","All local bills"];
+    if (!name || !city || !COUNTRIES.includes(country) || (service && !AGENT_SERVICES.includes(service))) return json(400, { ok: false, error: "invalid_agent" }, origin);
     // Waitlist only: no agent is activated and no bond is accepted here.
     // Activation requires verified Pi identity + locked bond in the DB phase.
-    return json(200, { ok: true, waitlist: true, bondCapPi: bondCapPi(body) }, origin);
+    return json(200, { ok: true, waitlist: true, bondCapPreviewPi: bondCapPi(body), note: "Preview only: cap applies after verified locked bond." }, origin);
   }
 
   return json(404, { ok: false, error: "not found" }, origin);
