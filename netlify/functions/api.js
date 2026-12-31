@@ -141,18 +141,18 @@ exports.handler = async (event) => {
     if (!validId(body.paymentId)) return json(400, { ok: false, error: "invalid_payment_id" }, origin);
     // Fetch the payment server-side and verify amount BEFORE approving.
     const found = await pi(`/payments/${encodeURIComponent(body.paymentId)}`);
-    if (!found.ok) return json(200, found, origin); // e.g. payment_not_found: never approve blind
+    if (!found.ok) return json(200, { ok: false, error: "payment_not_found" }, origin); // never approve blind, never echo raw Pi data
     const check = verifyPaymentAmount(found.data);
     if (!check.ok) return json(400, { ok: false, error: check.error }, origin);
     const r = await pi(`/payments/${encodeURIComponent(body.paymentId)}/approve`, { method: "POST" });
-    return json(200, r, origin);
+    return json(200, { ok: r.ok }, origin);
   }
 
   if (path === "/payments/complete") {
     if (!validId(body.paymentId)) return json(400, { ok: false, error: "invalid_payment_id" }, origin);
     if (!validId(body.txid)) return json(400, { ok: false, error: "invalid_txid" }, origin);
     const found = await pi(`/payments/${encodeURIComponent(body.paymentId)}`);
-    if (!found.ok) return json(200, found, origin);
+    if (!found.ok) return json(200, { ok: false, error: "payment_not_found" }, origin);
     const check = verifyPaymentAmount(found.data);
     if (!check.ok) return json(400, { ok: false, error: check.error }, origin);
     const piTxid = found.data && found.data.transaction && found.data.transaction.txid;
@@ -161,7 +161,7 @@ exports.handler = async (event) => {
       method: "POST",
       body: JSON.stringify({ txid: body.txid }),
     });
-    return json(200, r, origin);
+    return json(200, { ok: r.ok }, origin);
   }
 
   if (path === "/orders" || path === "/requests") {

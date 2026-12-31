@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Globserva for Pi — Search anything. Top vendors quote in Pi.</title>
 <meta name="description" content="The buyer–seller bridge on Pi. Search any subscription, recharge, product or service. Top verified vendors quote best price, service and delivery in Pi. Proof verified before Pi release. 1% flat fee.">
@@ -80,14 +81,17 @@
       <select id="country"></select>
     </label>
     <label>Request type
-      <select id="category"><option>Mobile Top-up / Data</option><option>Home Internet</option><option>Electricity</option><option>Water / Gas</option><option>Education Fees</option><option>Other Bill</option></select>
+      <select id="category"><option>Mobile Top-up / Data</option><option>Home Internet</option><option>Electricity</option><option>Water / Gas</option><option>Education Fees</option><option>Subscriptions</option><option>Products</option><option>Other Bill</option></select>
     </label>
     <label>Service provider (actual provider name)
       <select id="provider"></select>
     </label>
     <p class="note">Provider names are for identification only. Globserva is not affiliated with these providers. Availability depends on a verified vendor or Pi Agent in your area.</p>
-    <label>Consumer / Mobile number<input id="consumer" inputmode="numeric" autocomplete="off" placeholder="Enter number — masked after order"></label>
-    <label>Bill / service amount (provider amount, local currency)<input id="billAmount" inputmode="decimal" placeholder="e.g. 299"></label>
+    <label>What do you want to buy? (subscription, product or service)<input id="requestTitle" maxlength="120" autocomplete="off" placeholder="e.g. Monthly internet subscription"></label>
+    <label>Details for vendors (optional, no passwords)<input id="requestDetails" maxlength="500" autocomplete="off" placeholder="Plan, size, delivery city…"></label>
+    <label>Quantity<input id="quantity" type="number" min="1" max="100" value="1"></label>
+    <label>Consumer / Mobile number<input id="consumer" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Enter number — masked after order"></label>
+    <label>Bill / service amount (provider amount, local currency)<input id="billAmount" min="0" max="1000000" inputmode="decimal" placeholder="e.g. 299"></label>
     <button id="requestQuotes">Get best Pi quotes</button>
     <p class="note">Vendors quote Pi for real utility. No exchange rate, no CEX price. Never share your passphrase or passwords.</p>
   </section>
