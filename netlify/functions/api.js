@@ -34,7 +34,7 @@ const json = (s, b, origin) => ({
 
 // --- Rate-limit stub (see design note above) ---
 const RATE_WINDOW_MS = 60_000;
-const RATE_LIMITS = { "/payments/approve": 10, "/payments/complete": 10, "/orders": 20, "/agents": 10, "/verify": 30 };
+const RATE_LIMITS = { "/payments/approve": 10, "/payments/complete": 10, "/orders": 20, "/requests": 20, "/agents": 10, "/verify": 30 };
 const rateBuckets = new Map(); // key: ip|path -> {count, resetAt}
 function rateLimited(ip, path) {
   const limit = RATE_LIMITS[path] ?? 30;
@@ -99,6 +99,14 @@ function bondCapPi({ bondPi, completedOrders } = {}) {
   for (const l of BOND_LEVELS) if (bond >= l.bondPi && done >= l.minCompleted) cap = l.capPi;
   return Math.min(bond, cap);
 }
+// Vendor quotes: only within practical bond cap, best price first, then fastest.
+function sortVendorQuotes(quotes) {
+  return (Array.isArray(quotes) ? quotes : [])
+    .filter(q => q && Number.isFinite(Number(q.piAmount)) && Number(q.piAmount) >= 0.001 &&
+      Number(q.piAmount) <= bondCapPi({ bondPi: q.bondPi, completedOrders: q.completedOrders ?? q.completed }))
+    .map(q => ({ ...q, piAmount: Number(q.piAmount), feePi: +(Number(q.piAmount) * 0.01).toFixed(6), totalPi: +(Number(q.piAmount) * 1.01).toFixed(6) }))
+    .sort((x, y) => x.totalPi - y.totalPi || Number(x.etaMinutes || 999) - Number(y.etaMinutes || 999));
+}
 function verifyPaymentAmount(payment) {
   const amount = Number(payment && payment.amount);
   if (!Number.isFinite(amount) || amount <= 0) return { ok: false, error: "invalid_amount" };
@@ -155,26 +163,34 @@ exports.handler = async (event) => {
     return json(200, r, origin);
   }
 
-  if (path === "/orders") {
+  if (path === "/orders" || path === "/requests") {
     const country = cleanText(body.country, 60);
     const category = cleanText(body.category, 60);
     const consumer = cleanText(body.consumer, 40); // never echoed back; store encrypted + masked in DB phase
     const billAmount = Number(body.billAmount);
     const provider = cleanText(body.provider, 80); // actual provider name, identification only
-    const service = cleanText(body.service, 40); // distinct top-10 service, if sent
-    const COUNTRIES = ["India","Nigeria","Vietnam","Philippines","Indonesia","Pakistan","Bangladesh","Kenya","Ghana","Brazil","Other (join waitlist)"];
-    const CATEGORIES = ["Mobile Top-up / Data","Home Internet","Electricity","Water / Gas","Education Fees","Other Bill"];
-    const TOP10_SERVICES = ["Mobile Recharge","Mobile Data","Home Internet","Electricity","Water","Gas / LPG","Education","TV / DTH","Transport","Local Bills"];
+    const service = cleanText(body.service, 40); // distinct service, if sent
+    const requestTitle = cleanText(body.requestTitle, 120); // buyer: anything they want
+    const requestDetails = cleanText(body.requestDetails, 500); // never echoed; DB phase: vendor-visible only as needed
+    const quantity = Number(body.quantity ?? 1);
+    const COUNTRIES = ["Afghanistan","Albania","Algeria","Andorra","Angola","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominican Republic","Ecuador","Egypt","El Salvador","Estonia","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","UAE","United Kingdom","United States","Uruguay","Uzbekistan","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe","Other country"];
+    const CATEGORIES = ["Mobile Top-up / Data","Home Internet","Electricity","Water / Gas","Education Fees","Subscriptions","Products","Services","Other Bill"];
+    const TOP10_SERVICES = ["Mobile Recharge","Mobile Data","Home Internet","Electricity","Water","Gas / LPG","Education","TV / DTH","Subscriptions","Products","Local Bills"];
+    const quoteOnly = !!requestTitle || ["Products","Subscriptions","Services"].includes(category);
     if (!COUNTRIES.includes(country) || !CATEGORIES.includes(category) ||
         (service && !TOP10_SERVICES.includes(service) && !CATEGORIES.includes(service)) ||
         (provider && !/^[A-Za-z0-9 ()/&.,'-]{2,80}$/.test(provider)) ||
-        !/^[0-9+\- ]{5,20}$/.test(consumer) ||
-        !Number.isFinite(billAmount) || billAmount <= 0 || billAmount > 1_000_000) {
+        /[<>]/.test(requestTitle) || /[<>]/.test(requestDetails) ||
+        !Number.isInteger(quantity) || quantity < 1 || quantity > 100 ||
+        (!quoteOnly && !/^[0-9+\- ]{5,20}$/.test(consumer)) ||
+        (consumer && !/^[0-9+\- ]{5,20}$/.test(consumer)) ||
+        !Number.isFinite(billAmount) || billAmount < 0 || billAmount > 1_000_000 ||
+        (!quoteOnly && billAmount <= 0)) {
       return json(400, { ok: false, error: "invalid_order" }, origin);
     }
     // Consumer reference is not stored/logged/echoed in this stub. DB phase:
     // store AEAD ciphertext + masked display only, assigned-agent access only.
-    return json(200, { ok: true, orderId: "ord-" + crypto.randomUUID(), quotes: [] }, origin);
+    return json(200, { ok: true, orderId: "ord-" + crypto.randomUUID(), requestType: quoteOnly ? "buyer_request" : "bill", feeRate: 0.01, quotes: [], note: "Vendor quotes are bond-capped and sorted best price first when live vendors are connected." }, origin);
   }
 
   if (path === "/agents") {
@@ -182,8 +198,8 @@ exports.handler = async (event) => {
     const city = cleanText(body.city, 80);
     const country = cleanText(body.country, 60);
     const service = cleanText(body.service, 40);
-    const COUNTRIES = ["India","Nigeria","Vietnam","Philippines","Indonesia","Pakistan","Bangladesh","Kenya","Ghana","Brazil","Other"];
-    const AGENT_SERVICES = ["Mobile Recharge","Internet / Utilities","Education Fees","All local bills"];
+    const COUNTRIES = ["Afghanistan","Albania","Algeria","Andorra","Angola","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominican Republic","Ecuador","Egypt","El Salvador","Estonia","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","UAE","United Kingdom","United States","Uruguay","Uzbekistan","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe","Other country"];
+    const AGENT_SERVICES = ["Mobile Recharge","Internet / Utilities","Education Fees","Subscriptions","Products","All local bills","All services and products"];
     if (!name || !city || !COUNTRIES.includes(country) || (service && !AGENT_SERVICES.includes(service))) return json(400, { ok: false, error: "invalid_agent" }, origin);
     // Waitlist only: no agent is activated and no bond is accepted here.
     // Activation requires verified Pi identity + locked bond in the DB phase.
@@ -193,4 +209,5 @@ exports.handler = async (event) => {
   return json(404, { ok: false, error: "not found" }, origin);
 };
 
-exports._bondCapPi = bondCapPi; // for local tests only; Netlify uses exports.handler
+exports._bondCapPi = bondCapPi;
+exports._sortVendorQuotes = sortVendorQuotes; // for local tests only; Netlify uses exports.handler
