@@ -84,3 +84,9 @@ footer{text-align:center;color:#8fb0e8;font-size:13px;line-height:1.7;margin-top
  .stats b{font-size:15px}#login{flex:1}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+
+/* Final premium polish */
+.logo{width:min(68vw,280px);max-width:280px}
+.hero{box-shadow:0 24px 60px rgba(0,20,90,.45)}
+.card{border-radius:24px}
+@media(min-width:700px){.logo{width:300px;max-width:300px}}

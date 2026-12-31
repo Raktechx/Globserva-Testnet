@@ -175,7 +175,7 @@ exports.handler = async (event) => {
     const requestDetails = cleanText(body.requestDetails, 500); // never echoed; DB phase: vendor-visible only as needed
     const quantity = Number(body.quantity ?? 1);
     const CATEGORIES = ["Mobile Top-up / Data","Home Internet","Electricity","Water / Gas","Education Fees","Subscriptions","Products","Services","Other Bill"];
-    const TOP10_SERVICES = ["Mobile Recharge","Mobile Data","Home Internet","Electricity","Water","Gas / LPG","Education","TV / DTH","Subscriptions","Products","Local Bills"];
+    const TOP10_SERVICES = ["Mobile Recharge","Mobile Data","Home Internet","Electricity","Water","Gas / LPG","Education","TV / DTH","Subscriptions","Products","Local Bills","Electronics","Fashion","Home & Kitchen","Beauty & Health","Grocery","Travel","Freelance Services","Digital Services","Recharge & Bills","Local Shops","Anything on Pi"];
     const quoteOnly = !!requestTitle || ["Products","Subscriptions","Services"].includes(category);
     if (!COUNTRIES.includes(country) || !CATEGORIES.includes(category) ||
         (service && !TOP10_SERVICES.includes(service) && !CATEGORIES.includes(service)) ||
@@ -198,11 +198,15 @@ exports.handler = async (event) => {
     const city = cleanText(body.city, 80);
     const country = cleanText(body.country, 60);
     const service = cleanText(body.service, 40);
-    const AGENT_SERVICES = ["Mobile Recharge","Internet / Utilities","Education Fees","Subscriptions","Products","All local bills","All services and products"];
-    if (!name || !city || !COUNTRIES.includes(country) || (service && !AGENT_SERVICES.includes(service))) return json(400, { ok: false, error: "invalid_agent" }, origin);
+    const AGENT_SERVICES = ["Electronics","Fashion","Home & Kitchen","Beauty & Health","Grocery","Travel","Freelance Services","Digital Services","Mobile Recharge","Internet / Utilities","Education Fees","Subscriptions","Products","All local bills","All services and products"];
+    const autoQuotePricePi = Number(body.autoQuotePricePi);
+    const etaMinutes = Number(body.etaMinutes ?? 15);
+    if (!name || !city || /[<>]/.test(name) || /[<>]/.test(city) || !COUNTRIES.includes(country) || (service && !AGENT_SERVICES.includes(service)) ||
+        (body.autoQuotePricePi !== undefined && (!Number.isFinite(autoQuotePricePi) || autoQuotePricePi < 0.001 || autoQuotePricePi > bondCapPi({ bondPi: 0.1, completedOrders: 0 }))) ||
+        !Number.isFinite(etaMinutes) || etaMinutes < 1 || etaMinutes > 10080) return json(400, { ok: false, error: "invalid_agent" }, origin);
     // Waitlist only: no agent is activated and no bond is accepted here.
     // Activation requires verified Pi identity + locked bond in the DB phase.
-    return json(200, { ok: true, waitlist: true, bondCapPreviewPi: bondCapPi(body), note: "Preview only: cap applies after verified locked bond." }, origin);
+    return json(200, { ok: true, waitlist: true, anyoneCanSell: true, autoQuotePreview: body.autoQuotePricePi !== undefined ? { service, country, pricePi: autoQuotePricePi, etaMinutes, feeRate: 0.01, totalPi: +(autoQuotePricePi * 1.01).toFixed(6) } : null, bondCapPreviewPi: bondCapPi({ bondPi: 0.1, completedOrders: 0 }), note: "Preview only: auto-quote activates after verified Pi identity and locked bond." }, origin);
   }
 
   return json(404, { ok: false, error: "not found" }, origin);
