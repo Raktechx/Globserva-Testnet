@@ -9,9 +9,9 @@
 // - Payment amount verification: the amount is NEVER trusted from the client.
 //   Before approving, the server fetches the payment from Pi Platform API and
 //   compares its amount with the server-side expected amount:
-//     * Premium: fixed server-side price (0.1 Pi) — enforced now.
+//     * Premium was removed (31 Dec 2026): payments claiming it are rejected.
 //     * Orders: expected amount must come from the server-side order record
-//       (quote + 1% fee, min 0.001, cap 0.1) once the database is connected.
+//       (accepted quote + 1% flat fee; no minimum, no cap) once the DB is connected.
 //       Until then expectedAmountFor() returns null for orders and approval
 //       only checks the Pi-side payment exists with a positive amount.
 //       Do NOT accept an "expectedAmount" field from the client as truth.
@@ -25,8 +25,7 @@ const json = (s, b, origin) => ({
   headers: {
     "Content-Type": "application/json",
     ...(ALLOWED_ORIGINS.includes(origin) ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" } : {}),
-    "Access-Control-Allow-Headers": "Content-Type,Authorization",
-    "Access-Control-Allow-Methods": "POST,OPTIONS",
+    ...(ALLOWED_ORIGINS.includes(origin) ? { "Access-Control-Allow-Headers": "Content-Type,Authorization", "Access-Control-Allow-Methods": "POST,OPTIONS" } : {}),
     "X-Content-Type-Options": "nosniff",
     "Cache-Control": "no-store",
   },
@@ -54,17 +53,20 @@ function rateLimited(ip, path) {
 }
 function clientIp(event) {
   const h = event.headers || {};
-  return String(h["x-forwarded-for"] || h["client-ip"] || "unknown").split(",")[0].trim().slice(0, 64);
+  return String(h["x-nf-client-connection-ip"] || h["x-forwarded-for"] || h["client-ip"] || "unknown").split(",")[0].trim().slice(0, 64);
 }
 
 // --- Pi Platform API helper (server key from env only) ---
 async function pi(path, opts = {}) {
   const key = process.env.PI_API_KEY || process.env.APIKEYPI;
   if (!key) return { ok: false, error: "PI_API_KEY not set in Netlify environment" };
-  const r = await fetch("https://api.minepi.com/v2" + path, {
-    ...opts,
-    headers: { Authorization: "Key " + key, "Content-Type": "application/json", ...(opts.headers || {}) },
-  });
+  let r;
+  try {
+    r = await fetch("https://api.minepi.com/v2" + path, {
+      ...opts, signal: AbortSignal.timeout(10000),
+      headers: { Authorization: "Key " + key, "Content-Type": "application/json", ...(opts.headers || {}) },
+    });
+  } catch { return { ok: false, error: "pi_api_unreachable" }; }
   const t = await r.text();
   let d;
   try { d = JSON.parse(t); } catch { d = { raw: t }; }
@@ -72,13 +74,30 @@ async function pi(path, opts = {}) {
 }
 
 // --- Server-side payment amount verification (see design note above) ---
-const PREMIUM_PRICE_PI = 0.1; // server-side truth; keep in sync with Pi Portal subscription
+const validId = (v) => typeof v === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(v);
+const cleanText = (v, max) => String(v ?? "").trim().slice(0, max);
 function expectedAmountFor(payment) {
   const meta = (payment && payment.metadata) || {};
-  if (meta.feature === "premium") return PREMIUM_PRICE_PI;
+  if (meta.feature === "premium") return -1; // Premium removed; never approve it
+  if (meta.orderId !== undefined && !validId(String(meta.orderId))) return -1;
   // TODO(database): if (meta.orderId) return lookupOrderTotalPi(meta.orderId);
-  //   = accepted quote + min(0.1, max(0.001, quote * 0.01)), Premium fee waived.
+  //   = accepted quote * 1.01 (1% flat fee, no minimum, no cap).
   return null; // unknown until order records are server-side; do not trust client
+}
+// Bond security: order cap is the LOWEST of locked bond, level cap, and the
+// level the agent's completed-order history actually qualifies for. Bond must
+// stay locked while orders are open / dispute period runs (enforced in DB phase).
+const BOND_LEVELS = [
+  { level: "starter", bondPi: 0.5, capPi: 0.5, minCompleted: 0 },
+  { level: "trusted", bondPi: 2, capPi: 2, minCompleted: 50 },
+  { level: "pro", bondPi: 5, capPi: 5, minCompleted: 200 },
+];
+function bondCapPi({ bondPi, completedOrders } = {}) {
+  const bond = Number(bondPi), done = Number(completedOrders) || 0;
+  if (!Number.isFinite(bond) || bond < BOND_LEVELS[0].bondPi) return 0;
+  let cap = 0;
+  for (const l of BOND_LEVELS) if (bond >= l.bondPi && done >= l.minCompleted) cap = l.capPi;
+  return Math.min(bond, cap);
 }
 function verifyPaymentAmount(payment) {
   const amount = Number(payment && payment.amount);
@@ -89,8 +108,6 @@ function verifyPaymentAmount(payment) {
   }
   return { ok: true, amount, expected };
 }
-const validId = (v) => typeof v === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(v);
-const cleanText = (v, max) => String(v ?? "").trim().slice(0, max);
 
 exports.handler = async (event) => {
   const origin = (event.headers && (event.headers.origin || event.headers.Origin)) || "";
@@ -104,9 +121,11 @@ exports.handler = async (event) => {
 
   if (path === "/verify") {
     const auth = event.headers.authorization || "";
-    if (!auth.startsWith("Bearer ")) return json(200, { ok: false, error: "missing token" }, origin);
-    const r = await fetch("https://api.minepi.com/v2/me", { headers: { Authorization: auth } });
-    return json(200, { ok: r.ok }, origin);
+    if (!/^Bearer [A-Za-z0-9._-]{10,512}$/.test(auth)) return json(200, { ok: false, error: "missing token" }, origin);
+    try {
+      const r = await fetch("https://api.minepi.com/v2/me", { headers: { Authorization: auth }, signal: AbortSignal.timeout(10000) });
+      return json(200, { ok: r.ok }, origin);
+    } catch { return json(200, { ok: false, error: "pi_api_unreachable" }, origin); }
   }
 
   if (path === "/payments/approve") {
@@ -141,18 +160,30 @@ exports.handler = async (event) => {
     const category = cleanText(body.category, 60);
     const consumer = cleanText(body.consumer, 40); // never echoed back; store encrypted + masked in DB phase
     const billAmount = Number(body.billAmount);
-    if (!country || !category || !consumer || !Number.isFinite(billAmount) || billAmount <= 0) {
+    const COUNTRIES = ["India","Nigeria","Vietnam","Philippines","Indonesia","Pakistan","Bangladesh","Kenya","Ghana","Brazil","Other (join waitlist)"];
+    const CATEGORIES = ["Mobile Top-up / Data","Home Internet","Electricity","Water / Gas","Education Fees","Other Bill"];
+    if (!COUNTRIES.includes(country) || !CATEGORIES.includes(category) ||
+        !/^[0-9+\- ]{5,20}$/.test(consumer) ||
+        !Number.isFinite(billAmount) || billAmount <= 0 || billAmount > 1_000_000) {
       return json(400, { ok: false, error: "invalid_order" }, origin);
     }
-    return json(200, { ok: true, orderId: "ord-" + Date.now(), quotes: [] }, origin);
+    // Consumer reference is not stored/logged/echoed in this stub. DB phase:
+    // store AEAD ciphertext + masked display only, assigned-agent access only.
+    return json(200, { ok: true, orderId: "ord-" + crypto.randomUUID(), quotes: [] }, origin);
   }
 
   if (path === "/agents") {
     const name = cleanText(body.name, 80);
     const city = cleanText(body.city, 80);
-    if (!name || !city) return json(400, { ok: false, error: "invalid_agent" }, origin);
-    return json(200, { ok: true, waitlist: true }, origin);
+    const country = cleanText(body.country, 60);
+    const COUNTRIES = ["India","Nigeria","Vietnam","Philippines","Indonesia","Pakistan","Bangladesh","Kenya","Ghana","Brazil","Other"];
+    if (!name || !city || !COUNTRIES.includes(country)) return json(400, { ok: false, error: "invalid_agent" }, origin);
+    // Waitlist only: no agent is activated and no bond is accepted here.
+    // Activation requires verified Pi identity + locked bond in the DB phase.
+    return json(200, { ok: true, waitlist: true, bondCapPi: bondCapPi(body) }, origin);
   }
 
   return json(404, { ok: false, error: "not found" }, origin);
 };
+
+exports._bondCapPi = bondCapPi; // for local tests only; Netlify uses exports.handler
