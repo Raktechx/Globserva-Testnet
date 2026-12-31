@@ -11,7 +11,7 @@
 //   compares its amount with the server-side expected amount:
 //     * Only buyer-order payments are approved; unknown features are rejected.
 //     * Orders: expected amount must come from the server-side order record
-//       (accepted quote + 1% flat fee; no minimum, no cap) once the DB is connected.
+//       (accepted quote + 2% flat fee; no minimum, no cap) once the DB is connected.
 //       Until then expectedAmountFor() returns null for orders and approval
 //       only checks the Pi-side payment exists with a positive amount.
 //       Do NOT accept an "expectedAmount" field from the client as truth.
@@ -54,7 +54,7 @@ function rateLimited(ip, path) {
 }
 function clientIp(event) {
   const h = event.headers || {};
-  return String(h["x-nf-client-connection-ip"] || h["x-forwarded-for"] || h["client-ip"] || "unknown").split(",")[0].trim().slice(0, 64);
+  return String(h["x-nf-client-connection-ip"] || "unknown").split(",")[0].trim().slice(0, 64);
 }
 
 // --- Pi Platform API helper (server key from env only) ---
@@ -82,7 +82,7 @@ function expectedAmountFor(payment) {
   if (meta.feature !== undefined) return -1; // unknown feature; never approve
   if (meta.orderId !== undefined && !validId(String(meta.orderId))) return -1;
   // TODO(database): if (meta.orderId) return lookupOrderTotalPi(meta.orderId);
-  //   = accepted quote * 1.01 (1% flat fee, no minimum, no cap).
+  //   = accepted quote * 1.02 (2% flat fee, no minimum, no cap).
   return null; // unknown until order records are server-side; do not trust client
 }
 // Bond security: order cap is the LOWEST of locked bond, level cap, and the
@@ -105,7 +105,7 @@ function sortVendorQuotes(quotes) {
   return (Array.isArray(quotes) ? quotes : [])
     .filter(q => q && Number.isFinite(Number(q.piAmount)) && Number(q.piAmount) >= 0.001 &&
       Number(q.piAmount) <= bondCapPi({ bondPi: q.bondPi, completedOrders: q.completedOrders ?? q.completed }))
-    .map(q => ({ ...q, piAmount: Number(q.piAmount), feePi: +(Number(q.piAmount) * 0.01).toFixed(6), totalPi: +(Number(q.piAmount) * 1.01).toFixed(6) }))
+    .map(q => ({ ...q, piAmount: Number(q.piAmount), feePi: +(Number(q.piAmount) * 0.02).toFixed(6), totalPi: +(Number(q.piAmount) * 1.02).toFixed(6) }))
     .sort((x, y) => x.totalPi - y.totalPi || Number(x.etaMinutes || 999) - Number(y.etaMinutes || 999));
 }
 function verifyPaymentAmount(payment) {
@@ -116,6 +116,22 @@ function verifyPaymentAmount(payment) {
     return { ok: false, error: "amount_mismatch", expected, got: amount };
   }
   return { ok: true, amount, expected };
+}
+
+
+// Verified Pi identity for payment actions. A paymentId alone is not
+// authorisation: the caller must present a Pi access token that Pi /me
+// accepts. (Binding the payment to that user/order still needs the DB
+// order record; see expectedAmountFor TODO. Testnet only until then.)
+async function verifiedPiUser(event) {
+  const auth = (event.headers && (event.headers.authorization || event.headers.Authorization)) || "";
+  if (!/^Bearer [A-Za-z0-9._-]{10,512}$/.test(auth)) return null;
+  try {
+    const r = await fetch("https://api.minepi.com/v2/me", { headers: { Authorization: auth }, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) return null;
+    const me = await r.json().catch(() => null);
+    return me && me.username ? { username: String(me.username).slice(0, 60) } : null;
+  } catch { return null; }
 }
 
 exports.handler = async (event) => {
@@ -129,15 +145,12 @@ exports.handler = async (event) => {
   if (rateLimited(clientIp(event), path)) return json(429, { ok: false, error: "rate_limited" }, origin);
 
   if (path === "/verify") {
-    const auth = event.headers.authorization || "";
-    if (!/^Bearer [A-Za-z0-9._-]{10,512}$/.test(auth)) return json(200, { ok: false, error: "missing token" }, origin);
-    try {
-      const r = await fetch("https://api.minepi.com/v2/me", { headers: { Authorization: auth }, signal: AbortSignal.timeout(10000) });
-      return json(200, { ok: r.ok }, origin);
-    } catch { return json(200, { ok: false, error: "pi_api_unreachable" }, origin); }
+    const user = await verifiedPiUser(event);
+    return json(user ? 200 : 401, { ok: !!user }, origin);
   }
 
   if (path === "/payments/approve") {
+    if (!(await verifiedPiUser(event))) return json(401, { ok: false, error: "pi_login_required" }, origin);
     if (!validId(body.paymentId)) return json(400, { ok: false, error: "invalid_payment_id" }, origin);
     // Fetch the payment server-side and verify amount BEFORE approving.
     const found = await pi(`/payments/${encodeURIComponent(body.paymentId)}`);
@@ -149,6 +162,7 @@ exports.handler = async (event) => {
   }
 
   if (path === "/payments/complete") {
+    if (!(await verifiedPiUser(event))) return json(401, { ok: false, error: "pi_login_required" }, origin);
     if (!validId(body.paymentId)) return json(400, { ok: false, error: "invalid_payment_id" }, origin);
     if (!validId(body.txid)) return json(400, { ok: false, error: "invalid_txid" }, origin);
     const found = await pi(`/payments/${encodeURIComponent(body.paymentId)}`);
@@ -182,15 +196,15 @@ exports.handler = async (event) => {
         (provider && !/^[A-Za-z0-9 ()/&.,'-]{2,80}$/.test(provider)) ||
         /[<>]/.test(requestTitle) || /[<>]/.test(requestDetails) ||
         !Number.isInteger(quantity) || quantity < 1 || quantity > 100 ||
-        (!quoteOnly && !/^[0-9+\- ]{5,20}$/.test(consumer)) ||
-        (consumer && !/^[0-9+\- ]{5,20}$/.test(consumer)) ||
+        (!quoteOnly && !/^(?:[0-9+\- ]{5,20}|•{2,}\d{2,4})$/.test(consumer)) ||
+        (consumer && !/^(?:[0-9+\- ]{5,20}|•{2,}\d{2,4})$/.test(consumer)) ||
         !Number.isFinite(billAmount) || billAmount < 0 || billAmount > 1_000_000 ||
         (!quoteOnly && billAmount <= 0)) {
       return json(400, { ok: false, error: "invalid_order" }, origin);
     }
     // Consumer reference is not stored/logged/echoed in this stub. DB phase:
     // store AEAD ciphertext + masked display only, assigned-agent access only.
-    return json(200, { ok: true, orderId: "ord-" + crypto.randomUUID(), requestType: quoteOnly ? "buyer_request" : "bill", feeRate: 0.01, quotes: [], note: "Vendor quotes are bond-capped and sorted best price first when live vendors are connected." }, origin);
+    return json(200, { ok: true, orderId: "ord-" + crypto.randomUUID(), requestType: quoteOnly ? "buyer_request" : "bill", feeRate: 0.02, quotes: [], note: "Vendor quotes are bond-capped and sorted best price first when live vendors are connected." }, origin);
   }
 
   if (path === "/agents") {
@@ -206,7 +220,7 @@ exports.handler = async (event) => {
         !Number.isFinite(etaMinutes) || etaMinutes < 1 || etaMinutes > 10080) return json(400, { ok: false, error: "invalid_agent" }, origin);
     // Waitlist only: no agent is activated and no bond is accepted here.
     // Activation requires verified Pi identity + locked bond in the DB phase.
-    return json(200, { ok: true, waitlist: true, anyoneCanSell: true, autoQuotePreview: body.autoQuotePricePi !== undefined ? { service, country, pricePi: autoQuotePricePi, etaMinutes, feeRate: 0.01, totalPi: +(autoQuotePricePi * 1.01).toFixed(6) } : null, bondCapPreviewPi: bondCapPi({ bondPi: 0.1, completedOrders: 0 }), note: "Preview only: auto-quote activates after verified Pi identity and locked bond." }, origin);
+    return json(200, { ok: true, waitlist: true, anyoneCanSell: true, autoQuotePreview: body.autoQuotePricePi !== undefined ? { service, country, pricePi: autoQuotePricePi, etaMinutes, feeRate: 0.02, totalPi: +(autoQuotePricePi * 1.02).toFixed(6) } : null, bondCapPreviewPi: bondCapPi({ bondPi: 0.1, completedOrders: 0 }), note: "Preview only: auto-quote activates after verified Pi identity and locked bond." }, origin);
   }
 
   return json(404, { ok: false, error: "not found" }, origin);
