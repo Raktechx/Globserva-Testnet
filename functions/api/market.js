@@ -121,6 +121,8 @@ export async function onRequest(context) {
           !Number.isInteger(eta) || eta < 1 || eta > 10080) {
         return json({ ok: false, error: "invalid_seller" }, 400);
       }
+      const existing = await env.DB.prepare("SELECT id,status FROM sellers WHERE pi_username=? AND category=? LIMIT 1").bind(user.username, category).first();
+      if (existing) return json({ ok: true, sellerId: existing.id, status: existing.status === "active" ? "active" : "pending_verification", duplicate: true });
       const id = crypto.randomUUID();
       await env.DB.prepare(
         "INSERT INTO sellers(id,pi_username,name,country,city,category,auto_quote_pi,eta_minutes,bond_pi,status) VALUES(?,?,?,?,?,?,?,?,?,?)"

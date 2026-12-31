@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Globserva for Pi — Universal payment system for recharge, subscriptions and bills.</title>
-<meta name="description" content="The buyer–seller bridge on Pi. Search any subscription, recharge, product or service. Top verified vendors quote best price, service and delivery in Pi. Proof verified before Pi release. 2% flat fee.">
+<meta name="description" content="Universal payment system for recharge, subscriptions and bills. Paid with Pi, fulfilled by verified Pi Agents worldwide. Best quote, proof verified before Pi release, 2% flat fee.">
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="logo.svg">
@@ -16,8 +16,8 @@
 <header class="hero">
   <div class="badge">✓ Pi Testnet · Utility first · Test-Pi only</div>
   <img class="logo" src="logo.svg" alt="Globserva">
-  <h1 class="tag">Search anything.<br>Top vendors quote in Pi.</h1>
-  <p class="sub">Paid with Pi, fulfilled by verified Pi Agents worldwide. Best quote, proof verified before Pi release.</p>
+  <h1 class="tag">Universal payments.<br>Recharge, subscriptions &amp; bills.</h1>
+  <p class="sub">Paid with Pi, fulfilled by verified Pi Agents worldwide — original providers, best quote, proof before Pi release.</p>
   <p id="status" class="status">Testnet sandbox · Test-Pi only · No real payment</p>
   <div class="hero-actions">
     <button id="login">Login with Pi</button>
@@ -26,54 +26,65 @@
     </select>
   </div>
   <div class="stats">
-    <div><b>Best quote</b><span>price · service · delivery</span></div>
+    <div><b>Verified Agents</b><span>local fulfilment worldwide</span></div>
     <div><b>Proof</b><span>verified before Pi release</span></div>
     <div><b>2%</b><span>flat fee · no min / max</span></div>
   </div>
-  <div class="trust"><span>🛡 Bond protected</span><span>✓ Proof verified</span><span>π Pi only · 1 Pi = 1 Pi</span><span>🌍 Worldwide vendors</span></div>
+  <div class="trust"><span>🛡 Bond protected</span><span>✓ Proof verified</span><span>π Pi only · 1 Pi = 1 Pi</span><span>🌍 Worldwide Pi Agents</span></div>
 </header>
 
 <nav class="tabs" aria-label="Main">
-  <button data-tab="home" class="active">Buy</button>
+  <button data-tab="home" class="active">Pay Bills</button>
   <button data-tab="orders">Orders</button>
-  <button data-tab="agents">Sell &amp; Earn</button>
+  <button data-tab="agents">Pi Agents</button>
 </nav>
 
 <section id="tab-home">
   <section class="card searchcard">
-    <p class="eyebrow">Buyer–seller bridge</p>
-    <h2>Search anything on Pi</h2>
-    <input id="search" aria-label="Search anything" placeholder="Search subscription, recharge, product, service…">
-    <div class="chips"><span>Electronics</span><span>Fashion</span><span>Home & Kitchen</span><span>Beauty & Health</span><span>Grocery</span><span>Travel</span><span>Freelance Services</span><span>Digital Services</span><span>Subscriptions</span><span>Recharge & Bills</span><span>Local Shops</span><span>Anything on Pi</span></div>
-    <p class="note">One search in Globserva. Pi ecosystem sellers auto-quote. You choose the best price and service.</p>
+    <p class="eyebrow">One simple dashboard</p>
+    <h2>What do you want to pay?</h2>
+    <input id="search" aria-label="Search recharge, subscriptions and bills" placeholder="Search recharge, internet, electricity, subscription…">
+    <div class="chips" aria-label="Popular services"><button type="button" class="chip">Mobile Recharge</button><button type="button" class="chip">Mobile Data</button><button type="button" class="chip">Home Internet</button><button type="button" class="chip">Electricity</button><button type="button" class="chip">Water</button><button type="button" class="chip">Gas / LPG</button><button type="button" class="chip">TV / DTH</button><button type="button" class="chip">Subscriptions</button><button type="button" class="chip">Education</button><button type="button" class="chip">Local Bills</button></div>
+    <p class="note">Choose a service, select the original provider, and verified Pi Agents in that country auto-quote in Pi.</p>
   </section>
 
   <div class="services" id="services" aria-label="Choose a service"></div>
 
   <section class="steps" aria-label="How Globserva works">
-    <div><b>1</b><span>Search anything</span></div>
-    <div><b>2</b><span>Top vendors quote</span></div>
-    <div><b>3</b><span>Compare &amp; pay Pi</span></div>
-    <div><b>4</b><span>Proof verified · Pi released</span></div>
+    <div><b>1</b><span>Request service</span></div><div><b>2</b><span>Agents auto-quote</span></div><div><b>3</b><span>Pay Pi + 2%</span></div><div><b>4</b><span>Proof · Pi released</span></div>
   </section>
 
-  <section class="card"><p class="eyebrow">Testnet examples</p><h2>Example products & services</h2><div class="trustgrid"><div><b>📱 Mobile recharge</b><span>Jio / Airtel / Vi / BSNL · example 0.02 Pi · 5 minutes</span></div><div><b>🔋 Mobile recharge</b><span>Jio / Airtel · example quote 0.02 Pi · 5 minutes</span></div><div><b>🎬 Monthly subscription</b><span>Original renewal · example quote 0.03 Pi · proof verified</span></div><div><b>🌐 Home internet</b><span>Monthly broadband · example 0.05 Pi · repeat monthly</span></div><div><b>💡 Electricity bill</b><span>Original provider · example 0.04 Pi · proof verified</span></div></div><p class="note">Testnet examples only. Real sellers set real Pi prices after verification.</p></section><section class="card"><p class="eyebrow">How it works</p><h2>Buyer example</h2><p class="note">1. Buyer searches recharge / subscription / bill<br>2. Sellers auto-quote price + delivery<br>3. Buyer compares Best price / Best value<br>4. Buyer pays Pi + 2% flat fee<br>5. Pi held safely<br>6. Seller delivers + uploads proof<br>7. Proof verified → Pi released to seller</p><p class="note"><b>More buyer examples:</b> recharge for family abroad · monthly subscription renewal · grocery from local shop · freelance logo design · home internet bill.</p></section><section class="card">
+  <section class="card"><p class="eyebrow">Testnet examples</p><h2>Everyday services, micro Pi</h2><div class="trustgrid examples">
+<div><b>📱 Mobile recharge</b><span>Jio / Airtel / Vi / BSNL</span><strong>Example 0.02 Pi · ~5 min</strong></div>
+<div><b>🌐 Home internet</b><span>Monthly broadband renewal</span><strong>Example 0.05 Pi · repeat monthly</strong></div>
+<div><b>🎬 Subscription</b><span>Original renewal, no shared account</span><strong>Example 0.03 Pi · proof verified</strong></div>
+<div><b>💡 Electricity bill</b><span>Original local provider</span><strong>Example 0.04 Pi · proof verified</strong></div>
+<div><b>🏠 Family bill abroad</b><span>Pay home service from anywhere</span><strong>Delivered directly · never cash</strong></div>
+</div><p class="note">Testnet examples only. Verified Pi Agents set real Pi quotes after verification.</p></section>
+<section class="card workflowcard"><p class="eyebrow">How it works</p><h2>Clear from request to proof</h2><ol class="workflow">
+<li><b>Request</b><span>Country, original provider and service reference.</span></li>
+<li><b>Compare quotes</b><span>Verified Agents auto-quote price and time; best price first.</span></li>
+<li><b>Pay Pi</b><span>Quote + 2% flat fee. Pi is held until fulfilment.</span></li>
+<li><b>Agent fulfils</b><span>Original recharge, subscription or bill is completed.</span></li>
+<li><b>Proof verified</b><span>Pi is released only after proof checks out.</span></li>
+</ol><p class="note">Wrong or missing proof? Open a dispute — refund is covered from the Agent bond first.</p></section>
+<section class="card">
     <p class="eyebrow">Why Globserva</p>
-    <h2>Best price. Best service. Best delivery.</h2>
+    <h2>Built for real Pi utility</h2>
     <div class="trustgrid">
-      <div><b>🔍 No more searching everywhere</b><span>Today nobody knows where the best Pi price is. Globserva brings top vendor quotes to you.</span></div>
-      <div><b>🏆 Vendors compete for you</b><span>Compare Pi price, rating, bond, level and delivery time side by side.</span></div>
+      <div><b>🌍 Original providers, worldwide</b><span>Country-wise providers for recharge, internet, utilities, education and subscriptions.</span></div>
+      <div><b>🏆 Agents compete on price</b><span>Compare Pi quote, bond, completed orders and fulfilment time side by side.</span></div>
       <div><b>🛡 Pi held until proof</b><span>Your Pi is released only after delivery or service proof is verified. Dispute and refund protection.</span></div>
       <div><b>🏠 Family bills from abroad</b><span>Pay home recharge, subscriptions and bills from anywhere. Service delivered directly — never cash.</span></div>
       <div><b>⚡ Micro Pi, clear price</b><span>Tiny orders welcome. Vendors quote Pi, platform fee 2% flat. No CEX price, no exchange rate.</span></div>
-      <div><b>🔁 Monthly repeat, made easy</b><span>Subscriptions, broadband and utilities every month. Repeat your best vendor in seconds.</span></div>
+      <div><b>🔁 Monthly repeat, made easy</b><span>Subscriptions, broadband and utilities every month. Repeat with your best Agent in seconds.</span></div>
     </div>
   </section>
 
   <section class="card">
     <p class="eyebrow">Request quotes</p>
-    <h2>Ask top vendors for their best quote</h2>
-    <p class="note">Choose country, request type and actual provider. Verified vendors in that country quote their own Pi price.</p>
+    <h2>Get verified Agent quotes</h2>
+    <p class="note">Choose country, service and original provider. Only verified Pi Agents for that country can quote.</p>
     <label>Service country
       <select id="country"></select>
     </label>
@@ -83,56 +94,53 @@
     <label>Service provider (actual provider name)
       <select id="provider"></select>
     </label>
-    <p class="note">Provider names are for identification only. Globserva is not affiliated with these providers. Availability depends on a verified vendor or Pi Agent in your area.</p>
-    <label>Search anything on Pi (subscription, product or service)<input id="requestTitle" maxlength="120" autocomplete="off" placeholder="e.g. Monthly internet subscription"></label>
-    <label>Details for vendors (optional, no passwords)<input id="requestDetails" maxlength="500" autocomplete="off" placeholder="Plan, size, delivery city…"></label>
+    <p class="note">Provider names are for identification only. Globserva is not affiliated with these providers. Availability depends on a verified Pi Agent in that country.</p>
+    <label>Service / plan name<input id="requestTitle" maxlength="120" autocomplete="off" placeholder="e.g. Monthly internet plan"></label>
+    <label>Details for Agent (optional, no passwords)<input id="requestDetails" maxlength="500" autocomplete="off" placeholder="Plan name or billing period…"></label>
     <label>Quantity<input id="quantity" type="number" min="1" max="100" value="1"></label>
-    <label>Consumer / Mobile number<input id="consumer" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Enter number — masked after order"></label>
+    <label>Consumer / mobile number (masked in quotes)<input id="consumer" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Enter number — masked after order"></label>
     <label>Bill / service amount (provider amount, local currency)<input id="billAmount" min="0" max="1000000" inputmode="decimal" placeholder="e.g. 299"></label>
-    <button id="requestQuotes">Get best Pi quotes</button>
-    <p class="note">Vendors quote Pi for real utility. No exchange rate, no CEX price. Never share your passphrase or passwords.</p>
+    <button id="requestQuotes">Get best Agent quotes</button>
+    <p class="note">Agents quote Pi for real utility. No exchange rate, no CEX price. Never share your passphrase or passwords.</p>
   </section>
 
-  <section id="quotes" class="card hidden"><h2>Top vendor quotes</h2><p class="note">Compare price, rating, bond and delivery time. Testnet example vendors are marked clearly until live verified vendors join.</p><div id="quoteList"></div></section>
+  <section id="quotes" class="card hidden"><h2>Verified Agent quotes</h2><p class="note">Best price first. Compare quote, bond, completed orders and fulfilment time. Testnet examples are clearly marked.</p><div id="quoteList"></div></section>
 
   <section class="card">
     <p class="eyebrow">Clear pricing</p>
     <h2>Fees — simple and fully clear</h2>
-    <p class="note">Vendor quote: Pi set by vendor<br>Platform fee: <b>2% flat</b> · no minimum · no maximum<br>Pi network fee: ~0.01 Pi (to Pi Network)<br>Vendor fee: <b>0%</b> · Hidden fees: <b>none</b></p>
+    <div class="feegrid"><div><span>Agent quote</span><b>0.050 Pi</b></div><div><span>Globserva fee · 2%</span><b>0.001 Pi</b></div><div><span>You pay</span><b>0.051 Pi</b></div></div><p class="note">Example only. Platform fee is <b>2% flat</b> — no minimum, no maximum. Agent fee <b>0%</b>, hidden fees <b>none</b>. Pi network fee (~0.01 Pi, paid to Pi Network) is shown separately before payment.</p>
   </section>
 </section>
 
 <section id="tab-orders" class="hidden">
-  <section class="card"><h2>My orders</h2><p class="note">Paid → Vendor working → Proof uploaded → Done. Dispute if needed — Pi stays held until proof is verified.</p><div id="orderList"><p class="note">No orders yet. Search and request quotes from Buy.</p></div></section>
+  <section class="card"><h2>My orders</h2><p class="note">Paid &amp; held → Agent working → Proof uploaded → Verified → Done. Dispute if needed — Pi stays held until proof is verified.</p><div id="orderList"><p class="note">No orders yet. Start from Pay Bills.</p></div></section>
 </section>
 
 <section id="tab-agents" class="hidden">
   <section class="card">
-    <p class="eyebrow">Anyone can sell — shops, freelancers, Pi ecosystem sellers &amp; Pi Agents</p>
-    <h2>💰 Anyone can sell. Earn Pi.</h2>
-    <p class="note">Sell your products and services to Pi buyers worldwide. Join once, set your auto-quote price and delivery time, win orders, deliver with proof, earn Pi.</p>
-    <div class="stats"><div><b>0.02 Pi</b><span>orders from</span></div><div><b>0.1 Pi</b><span>bond to start</span></div><div><b>0%</b><span>vendor fee</span></div></div>
-    <p class="note">Practical example: 10 orders/day × 0.02 Pi = <b>0.2 Pi/day</b> · about 6 Pi/month. Earnings depend on real orders — no guarantee.</p>
-    <label>Shop / Vendor name<input id="agentName" placeholder="Your shop or name"></label>
+    <p class="eyebrow">Verified local people &amp; shops</p>
+    <h2>Become a Pi Agent. Earn Pi.</h2>
+    <p class="note">Fulfil recharge, subscriptions and bills with original providers in your country. Set an auto-quote, deliver with proof, and earn Pi after verification.</p>
+    <div class="stats"><div><b>0.02 Pi</b><span>micro orders from</span></div><div><b>0.1 Pi</b><span>Starter bond</span></div><div><b>0%</b><span>Agent fee</span></div></div>
+    <p class="note">Practical example: 10 orders/day × 0.02 Pi = <b>0.2 Pi/day</b> (about 6 Pi/month), before your fulfilment cost. Earnings depend on real orders — no guarantee.</p>
+    <label>Shop / Agent name<input id="agentName" maxlength="80" autocomplete="off" placeholder="Your shop or name"></label>
     <label>Country<select id="agentCountry"></select></label>
-    <label>City<input id="agentCity" placeholder="City"></label>
-    <label>What you can sell / fulfil<select id="agentService"><option>Electronics</option><option>Fashion</option><option>Home &amp; Kitchen</option><option>Beauty &amp; Health</option><option>Grocery</option><option>Travel</option><option>Freelance Services</option><option>Digital Services</option><option>Subscriptions</option><option>Mobile Recharge</option><option>Products</option><option>Internet / Utilities</option><option>Education Fees</option><option>All local bills</option><option>All services and products</option></select></label>
-    <label>Your auto-quote price (Pi)<input id="vendorPrice" type="number" step="0.001" min="0.001" max="0.1" placeholder="0.02"></label><label>Delivery time (minutes)<input id="vendorEta" type="number" min="1" max="10080" placeholder="15"></label><p class="note">Auto-quote ON after joining: when a buyer searches your category and country, your price is sent automatically. You only confirm and deliver with proof.</p><button id="joinAgent">Start Selling — Auto-quote ON</button>
-    <p id="agentStatus" class="note"></p>
+    <label>City<input id="agentCity" maxlength="80" autocomplete="off" placeholder="City"></label>
+    <label>Services you can fulfil<select id="agentService"><option>Mobile Recharge</option><option>Internet / Utilities</option><option>Subscriptions</option><option>Education Fees</option><option>All local bills</option></select></label>
+    <label>Auto-quote price (Pi)<input id="vendorPrice" type="number" step="0.001" min="0.001" max="0.1" inputmode="decimal" placeholder="0.02"></label>
+    <label>Fulfilment time (minutes)<input id="vendorEta" type="number" min="1" max="10080" inputmode="numeric" placeholder="15"></label>
+    <p class="note">Login with Pi first. Your profile stays <b>pending verification</b> until identity and bond checks pass; only then can auto-quotes go live.</p>
+    <button id="joinAgent">Apply as Pi Agent</button><p id="agentStatus" class="note" role="status" aria-live="polite"></p>
   </section>
-
-  <section class="card"><h2>📋 Buyer requests for vendors</h2><div id="agentOrders"><p class="note">Buyer requests appear here — quote your best Pi price and delivery time.</p></div></section>
-
-  <section class="card">
-    <h2>🏆 Vendor levels &amp; bond</h2>
-    <p class="note">🥉 Starter — bond 0.1 Pi · order cap 0.1 Pi<br>🥈 Trusted — bond 0.5 Pi · cap 0.5 Pi · 50+ orders<br>🥇 Pro — bond 2 Pi · cap 2 Pi · 200+ orders · priority requests</p><p class="note"><b>Bond requirements:</b> Pi login verified · bond locked before quoting · one active order at Starter · proof within promised time · no withdrawal with open orders/disputes · fraud refund from bond first · bond release after dispute period · level upgrade only after completed orders.</p>
-    <p class="note">Bond is locked trust security: no withdrawal with open orders, order cap never above bond or earned level, fraud or wrong proof refunded from bond first, release only after the dispute period.</p>
-  </section>
-
-  <section class="card">
-    <h2>🛡 Vendor safety rules</h2>
-    <p class="note">✓ True proof only — Pi released after proof verified<br>✓ Withdraw accumulated balance — saves network fees<br>✓ Follow local laws &amp; provider terms<br>✓ Never ask passphrase or passwords<br>✓ No cash-out, gambling, shared or cracked accounts<br>✓ New vendors: small orders only, manual proof check</p>
-  </section>
+  <section class="card"><p class="eyebrow">Agent dashboard</p><h2>Buyer requests</h2><div id="agentOrders"><p class="note">Matched requests appear here after verification. Quote clearly and fulfil only within your bond cap.</p></div></section>
+  <section class="card"><h2>🏆 Agent levels &amp; bond</h2><div class="trustgrid levels">
+    <div><b>🥉 Starter</b><span>Bond 0.1 Pi · cap 0.1 Pi · one active order</span></div>
+    <div><b>🥈 Trusted</b><span>Bond 0.5 Pi · cap 0.5 Pi · 50+ completed orders</span></div>
+    <div><b>🥇 Pro</b><span>Bond 2 Pi · cap 2 Pi · 200+ completed orders</span></div>
+    <div><b>🛡 Bond protection</b><span>Fraud or wrong proof is refunded from bond first.</span></div></div>
+    <p class="note">Bond must be locked before quoting. No withdrawal with open orders or disputes; release only after the dispute period. A larger bond alone does not raise your cap without completed-order history.</p></section>
+  <section class="card"><h2>🛡 Agent safety rules</h2><p class="note">✓ Original provider and true proof only<br>✓ Follow local laws and provider terms<br>✓ Never ask for passphrase, OTP or passwords<br>✓ No cash-out, gambling, shared or cracked accounts<br>✓ New Agents: micro orders and manual proof checks<br>✓ Accumulate payouts to reduce Pi network fees</p></section>
 </section>
 
 <section class="card trustcard">
@@ -140,7 +148,7 @@
   <h2>🛡 Trust, Privacy &amp; Protection</h2>
   <div class="trustgrid">
     <div><b>🔐 Security first</b><span>Pi login only. We never ask passphrase, private key or passwords.</span></div>
-    <div><b>👁 Privacy protected</b><span>Only essential data. Consumer number masked, shared only with your chosen vendor.</span></div>
+    <div><b>👁 Privacy protected</b><span>Only essential data. Consumer number masked, shared only with your assigned Agent.</span></div>
     <div><b>✓ Proof before release</b><span>Pi held until delivery or service proof is verified. Dispute and refund protection.</span></div>
     <div><b>📜 Rules followed</b><span>Pi Core Team rules, Pi-only payments, no CEX price, no cash-out, no gambling.</span></div>
     <div><b>💎 Clear fees</b><span>2% flat fee. No hidden fees.</span></div>
@@ -155,7 +163,7 @@
   <p class="note">Rakglob is a future utility concept only — buyer cashback, fee benefits and vendor rewards inside Globserva. It launches only if Pi officially permits ecosystem tokens on Mainnet, after real users and repeat orders. No token sale, no price or profit promise today. Pi stays the main payment coin.</p>
 </section>
 
-<footer>Globserva for Pi — by Raktechx<br>Anyone can sell · Best Pi quotes worldwide · Proof before release</footer>
+<footer>Globserva for Pi — by Raktechx<br>Recharge · Subscriptions · Bills · Verified Pi Agents worldwide</footer>
 </main>
 <script src="app.js"></script>
 </body>
