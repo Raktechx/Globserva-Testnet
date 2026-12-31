@@ -21,3 +21,5 @@ export async function onRequest(context){
   return json({ok:true,service:"Globserva market"});
  }catch(e){return json({ok:false,error:"market_error"},500)}
 }
+
+// D1 binding DB
