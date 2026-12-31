@@ -88,9 +88,9 @@ function expectedAmountFor(payment) {
 // level the agent's completed-order history actually qualifies for. Bond must
 // stay locked while orders are open / dispute period runs (enforced in DB phase).
 const BOND_LEVELS = [
-  { level: "starter", bondPi: 0.5, capPi: 0.5, minCompleted: 0 },
-  { level: "trusted", bondPi: 2, capPi: 2, minCompleted: 50 },
-  { level: "pro", bondPi: 5, capPi: 5, minCompleted: 200 },
+  { level: "starter", bondPi: 0.1, capPi: 0.1, minCompleted: 0 },
+  { level: "trusted", bondPi: 0.5, capPi: 0.5, minCompleted: 50 },
+  { level: "pro", bondPi: 2, capPi: 2, minCompleted: 200 },
 ];
 function bondCapPi({ bondPi, completedOrders } = {}) {
   const bond = Number(bondPi), done = Number(completedOrders) || 0;
