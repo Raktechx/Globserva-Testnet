@@ -28,3 +28,19 @@ $("search").oninput=e=>{const q=e.target.value.toLowerCase();document.querySelec
 function renderAgentOrders(){const list=loadOrders();const el=$("agentOrders");if(el&&list.length)el.innerHTML=list.map(o=>`<div class="order"><b>${esc(o.category)}</b> · ${esc(o.country)}<div class="note">Biller amount ${esc(o.billAmount)} · ${esc(o.totalPi)} Pi · ${esc(o.status)}</div></div>`).join("")}renderAgentOrders();
 // Agent quote system v4: agents can quote on live orders, proof and dispute stored locally until database connected
 function agentQuote(orderId){const q=Number(prompt('Your quote in Pi (example 0.02)'));if(!Number.isFinite(q)||q<0.001||q>0.1){alert('Starter bond cap is 0.1 Pi. Higher quotes need a verified Trusted (0.5 Pi) or Pro (2 Pi) bond level.');return}const orders=loadOrders();const o=orders.find(x=>x.id===orderId);if(o){o.agentQuote=q;o.status='Agent quoted '+q+' Pi';localStorage.setItem('globserva_orders',JSON.stringify(orders));alert('Quote saved: '+q+' Pi');location.reload()}}
+
+// Original providers, country-wise
+const PROVIDERS={
+India:["Jio","Airtel","Vi (Vodafone Idea)","BSNL","JioFiber","Airtel Xstream Fiber","BSNL Bharat Fibre","ACT Fibernet","Hathway","Excitel","Tata Play Fiber","PGVCL (Gujarat)","MGVCL (Gujarat)","DGVCL (Gujarat)","UGVCL (Gujarat)","Torrent Power","Adani Electricity","Tata Power","BSES","MSEDCL (Mahavitaran)","BESCOM","Gujarat Gas","Adani Gas","Mahanagar Gas","Indraprastha Gas (IGL)","Delhi Jal Board","BWSSB","Other local provider"],
+Nigeria:["MTN Nigeria","Airtel Nigeria","Glo","9mobile","Local electricity provider","Local water provider","Other local provider"],
+Vietnam:["Viettel","Vinaphone","Mobifone","Vietnamobile","EVN Electricity","Local water provider","Other local provider"],
+Philippines:["Globe","Smart","DITO","Meralco","Local water provider","Other local provider"],
+Indonesia:["Telkomsel","Indosat Ooredoo Hutchison","XL Axiata","Tri","Smartfren","PLN Electricity","Local water provider","Other local provider"],
+Pakistan:["Jazz","Zong","Telenor Pakistan","Ufone","K-Electric","Local water / gas provider","Other local provider"],
+Bangladesh:["Grameenphone","Robi","Banglalink","Teletalk","DPDC Electricity","Local water / gas provider","Other local provider"],
+Kenya:["Safaricom","Airtel Kenya","Telkom Kenya","Kenya Power","Local water provider","Other local provider"],
+Ghana:["MTN Ghana","Telecel Ghana","AirtelTigo","ECG Electricity","Ghana Water","Other local provider"],
+Brazil:["Vivo","Claro","TIM","Local electricity provider","Local water provider","Other local provider"]
+};
+function updateProviders(){const c=$("country").value,list=PROVIDERS[c]||["Local mobile provider","Local internet provider","Local electricity provider","Local water / gas provider","Other local provider"];$("provider").innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join("")}
+$("country").addEventListener("change",updateProviders);updateProviders();
