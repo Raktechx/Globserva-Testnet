@@ -91,3 +91,6 @@ footer{text-align:center;color:#8fb0e8;font-size:13px;line-height:1.7;margin-top
 
 /* Big-company dashboard polish */
 body{letter-spacing:.1px}.card{border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 45px rgba(0,10,40,.35)}h1{font-size:clamp(28px,6vw,44px);line-height:1.05;letter-spacing:-.5px}h2{letter-spacing:-.2px}button{font-weight:700}.tabs{backdrop-filter:blur(16px)}
+
+/* Premium service chips */
+.chips{gap:10px}.chips span{padding:12px 16px;font-size:15px;font-weight:650;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 20px rgba(0,20,80,.25)}
