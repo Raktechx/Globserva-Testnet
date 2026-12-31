@@ -44,3 +44,7 @@ Brazil:["Vivo","Claro","TIM","Local electricity provider","Local water provider"
 };
 function updateProviders(){const c=$("country").value,list=PROVIDERS[c]||["Local mobile provider","Local internet provider","Local electricity provider","Local water / gas provider","Other local provider"];$("provider").innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join("")}
 $("country").addEventListener("change",updateProviders);updateProviders();
+
+// Global country list
+const COUNTRIES=["India","Nigeria","Vietnam","Philippines","Indonesia","Pakistan","Bangladesh","Kenya","Ghana","Brazil","United States","United Kingdom","Canada","Australia","Germany","France","Spain","Italy","Netherlands","UAE","Saudi Arabia","Qatar","Kuwait","Oman","Bahrain","Singapore","Malaysia","Thailand","Japan","South Korea","China","Sri Lanka","Nepal","Bhutan","Maldives","South Africa","Egypt","Morocco","Algeria","Tunisia","Ethiopia","Tanzania","Uganda","Cameroon","Ivory Coast","Senegal","Mexico","Argentina","Colombia","Chile","Peru","Venezuela","Turkey","Poland","Romania","Ukraine","Russia","Portugal","Greece","Sweden","Norway","Denmark","Finland","Ireland","Switzerland","Austria","Belgium","New Zealand","Other country"];
+(function(){const sel=$("country"),cur=sel.value;sel.innerHTML=COUNTRIES.map(c=>`<option>${esc(c)}</option>`).join("");sel.value=COUNTRIES.includes(cur)?cur:"India";updateProviders()})();
