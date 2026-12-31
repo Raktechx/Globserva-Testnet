@@ -117,7 +117,7 @@
     <label>Country<select id="agentCountry"></select></label>
     <label>City<input id="agentCity" placeholder="City"></label>
     <label>What you can sell / fulfil<select id="agentService"><option>Mobile Recharge</option><option>Subscriptions</option><option>Products</option><option>Internet / Utilities</option><option>Education Fees</option><option>All local bills</option></select></label>
-    <button id="joinAgent">Join Vendor Waitlist — Free</button>
+    <label>Your auto-quote price (Pi)<input id="vendorPrice" type="number" step="0.001" min="0.001" max="0.1" placeholder="0.02"></label><label>Delivery time (minutes)<input id="vendorEta" type="number" min="1" max="10080" placeholder="15"></label><p class="note">Auto-quote ON after joining: when a buyer searches your category and country, your price is sent automatically. You only confirm and deliver with proof.</p><button id="joinAgent">Join Vendor Waitlist — Free</button>
     <p id="agentStatus" class="note"></p>
   </section>
 
