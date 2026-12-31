@@ -84,3 +84,7 @@ footer{text-align:center;color:#8fb0e8;font-size:13px;line-height:1.7;margin-top
  .stats b{font-size:17px}#login{flex:1}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+
+/* Premium compact logo fit */
+.logo{width:min(72vw,300px);max-width:300px;margin:10px auto 4px;border-radius:16px;filter:drop-shadow(0 10px 24px rgba(0,80,255,.35))}
+@media(min-width:700px){.logo{width:320px;max-width:320px}}
