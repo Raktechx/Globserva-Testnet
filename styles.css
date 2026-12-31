@@ -19,3 +19,17 @@ footer{text-align:center;color:#8fb0e8;font-size:13px;line-height:1.6;margin-top
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.stats div{background:#0a2f73;border:1px solid #1d5cff55;border-radius:14px;padding:10px 4px}.stats b{display:block;font-size:18px}.stats span{font-size:11px;opacity:.85}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:#0b4fd8;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}.popular h2{margin-top:0}
 
 .trustcard{border:1px solid rgba(255,255,255,.25)}.trustgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trustgrid div{background:rgba(255,255,255,.08);border-radius:14px;padding:12px}.trustgrid b{display:block;margin-bottom:6px}.trustgrid span{font-size:13px;line-height:1.45;opacity:.92}@media(max-width:520px){.trustgrid{grid-template-columns:1fr}}
+
+/* Premium modern look */
+body{background:radial-gradient(1000px 560px at 50% -120px,#1d6cff 0,#071f4d 42%,#030f2a 100%);letter-spacing:.01em}
+.app{max-width:560px;padding:20px 16px 48px}
+.hero{border-radius:28px;padding:26px 18px;background:linear-gradient(160deg,rgba(37,99,235,.38),rgba(4,25,64,.55));border:1px solid rgba(147,197,253,.35);backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.tag{font-size:21px;line-height:1.25}.sub{font-size:14px}
+.card,.services div,.steps div{background:linear-gradient(165deg,rgba(13,55,130,.92),rgba(5,28,72,.96));border:1px solid rgba(96,165,250,.28);border-radius:22px;box-shadow:0 16px 40px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.08)}
+h2{font-size:20px;letter-spacing:-.01em}
+button{border-radius:16px;padding:15px 16px;background:linear-gradient(180deg,#2f7bff,#0b4fd8);box-shadow:0 12px 28px rgba(37,99,235,.42)}
+.tabs{grid-template-columns:repeat(3,1fr);position:sticky;top:10px;z-index:5;background:rgba(3,15,42,.72);backdrop-filter:blur(14px);padding:6px;border-radius:18px;border:1px solid rgba(96,165,250,.25)}
+.tabs button{border-radius:13px}
+.stats div,.trustgrid div{background:rgba(255,255,255,.07);border:1px solid rgba(147,197,253,.22);border-radius:16px}
+.chips span{background:rgba(37,99,235,.28);border:1px solid rgba(147,197,253,.35)}
+input,select{border-radius:14px;background:rgba(2,12,36,.72)}
