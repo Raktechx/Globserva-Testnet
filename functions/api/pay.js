@@ -28,3 +28,5 @@ export async function onRequest(context){
  }
  return json({ok:false,error:"bad_action"},400);
 }
+
+// Cloudflare secret active
