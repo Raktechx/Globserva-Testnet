@@ -1,14 +1,14 @@
 // Globserva market API (Cloudflare Pages Function + D1).
 // Security/privacy design:
 // - Writes require a Pi access token verified server-side via Pi /me.
-//   Buyer/seller identity is derived from that token, never from the body.
+//   Buyer/Agent identity is derived from that token, never from the body.
 // - POST + JSON only, small body cap, allowlisted categories, length caps,
 //   angle-bracket rejection, in-memory per-IP rate limit (best-effort on
 //   serverless; production also needs Cloudflare rate-limiting rules).
 // - Data minimisation: request details and consumer references are NOT
 //   stored here. Consumer reference belongs in the encrypted order flow
 //   (see docs/DATABASE-SCHEMA.sql), shared only with the assigned agent.
-// - Sellers are created as "pending" and cannot quote until verified
+// - Agents are created as "pending" and cannot quote until verified
 //   (Pi identity + locked bond) by an admin process outside this endpoint.
 // - Money note: live Testnet D1 uses REAL Pi amounts capped at the 0.1 Pi
 //   Starter bond. Mainnet schema uses integer 10^-7 Pi units; do not carry
@@ -19,11 +19,8 @@ const ALLOWED_ORIGINS = [
 ];
 const CATEGORIES = new Set([
   "Mobile Top-up / Data", "Mobile Recharge", "Home Internet", "Electricity",
-  "Water / Gas", "Education Fees", "Subscriptions", "Products", "Services",
-  "Other Bill", "Electronics", "Fashion", "Home & Kitchen", "Beauty & Health",
-  "Grocery", "Travel", "Freelance Services", "Digital Services",
-  "Recharge & Bills", "Local Shops", "Anything on Pi",
-  "Internet / Utilities", "All local bills", "All services and products",
+  "Water / Gas", "Education Fees", "Subscriptions", "Other Bill",
+  "Internet / Utilities", "All local bills",
 ]);
 const FEE_RATE = 0.02; // 2% flat, no minimum, no maximum
 const MAX_BODY_BYTES = 8192;
@@ -32,7 +29,7 @@ const MAX_BODY_BYTES = 8192;
 // only slows abuse; enable Cloudflare rate-limiting rules for production.
 const buckets = new Map();
 function rateLimited(ip, action) {
-  const limit = action === "sellers" ? 10 : 20;
+  const limit = action === "agents" ? 10 : 20;
   const now = Date.now();
   const key = ip + "|" + action;
   let b = buckets.get(key);
@@ -88,7 +85,7 @@ export async function onRequest(context) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
   const action = url.searchParams.get("action");
   if (!action) return json({ ok: true, service: "Globserva market" });
-  if (action !== "sellers" && action !== "requests") return json({ ok: false, error: "unknown_action" }, 404);
+  if (action !== "agents" && action !== "requests") return json({ ok: false, error: "unknown_action" }, 404);
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
   if (!(request.headers.get("Content-Type") || "").includes("application/json"))
     return json({ ok: false, error: "json_required" }, 415);
@@ -108,7 +105,7 @@ export async function onRequest(context) {
   if (!user) return json({ ok: false, error: "pi_login_required" }, 401);
 
   try {
-    if (action === "sellers") {
+    if (action === "agents") {
       const name = clean(body.name, 80);
       const country = clean(body.country, 60);
       const city = clean(body.city, 60);
@@ -119,16 +116,16 @@ export async function onRequest(context) {
           !/^[A-Za-z][A-Za-z .'-]{1,59}$/.test(country) || !CATEGORIES.has(category) ||
           !Number.isFinite(price) || price < 0.001 || price > 0.1 ||
           !Number.isInteger(eta) || eta < 1 || eta > 10080) {
-        return json({ ok: false, error: "invalid_seller" }, 400);
+        return json({ ok: false, error: "invalid_agent" }, 400);
       }
       const existing = await env.DB.prepare("SELECT id,status FROM sellers WHERE pi_username=? AND category=? LIMIT 1").bind(user.username, category).first();
-      if (existing) return json({ ok: true, sellerId: existing.id, status: existing.status === "active" ? "active" : "pending_verification", duplicate: true });
+      if (existing) return json({ ok: true, agentId: existing.id, status: existing.status === "active" ? "active" : "pending_verification", duplicate: true });
       const id = crypto.randomUUID();
       await env.DB.prepare(
         "INSERT INTO sellers(id,pi_username,name,country,city,category,auto_quote_pi,eta_minutes,bond_pi,status) VALUES(?,?,?,?,?,?,?,?,?,?)"
       ).bind(id, user.username, name, country, city, category,
              +price.toFixed(6), eta, 0.1, "pending").run();
-      return json({ ok: true, sellerId: id, status: "pending_verification" });
+      return json({ ok: true, agentId: id, status: "pending_verification" });
     }
 
     // action === "requests"
@@ -152,9 +149,9 @@ export async function onRequest(context) {
 
     const rows = await env.DB.prepare(
       "SELECT id,name,country,category,auto_quote_pi,eta_minutes,bond_pi,completed FROM sellers " +
-      "WHERE country=? AND status='active' AND (category=? OR category='All services and products' OR category='All local bills') " +
+      "WHERE country=? AND status='active' AND (category=? OR category='All local bills' OR (category='Mobile Recharge' AND ?='Mobile Top-up / Data') OR (category='Internet / Utilities' AND ? IN ('Home Internet','Electricity','Water / Gas'))) " +
       "ORDER BY auto_quote_pi ASC, eta_minutes ASC LIMIT 10"
-    ).bind(country, category).all();
+    ).bind(country, category, category, category).all();
     const quotes = (rows.results || [])
       .map((s) => ({ s, unit: Number(s.auto_quote_pi), bond: Number(s.bond_pi) || 0 }))
       .filter(({ unit, bond }) => Number.isFinite(unit) && unit >= 0.001 && unit * quantity <= bond)
@@ -162,7 +159,7 @@ export async function onRequest(context) {
         const piAmount = +(unit * quantity).toFixed(6);
         return {
           id: s.id, agent: s.name,
-          rating: s.completed ? String(s.completed) + " orders" : "New seller",
+          rating: s.completed ? String(s.completed) + " orders" : "New Agent",
           completed: s.completed, bondPi: bond, piAmount,
           feePi: +(piAmount * FEE_RATE).toFixed(6),
           totalPi: +(piAmount * (1 + FEE_RATE)).toFixed(6),
